@@ -1,0 +1,24 @@
+{% block sw_cms_element_wsc_subcategory_columns %}
+<div class="sw-cms-el-wsc-subcategory-columns">
+    <template v-if="categories.length">
+        {% block sw_cms_element_wsc_subcategory_columns_grid %}
+        <div class="sw-cms-el-wsc-subcategory-columns__grid">
+            <div
+                v-for="category in categories"
+                :key="category.id"
+                class="sw-cms-el-wsc-subcategory-columns__column"
+            >
+                {{ categoryName(category) }}
+            </div>
+        </div>
+        {% endblock %}
+    </template>
+    <template v-else>
+        {% block sw_cms_element_wsc_subcategory_columns_placeholder %}
+        <div class="sw-cms-el-wsc-subcategory-columns__placeholder">
+            {{ $t('wsc-cms.elements.subcategoryColumns.component.placeholder') }}
+        </div>
+        {% endblock %}
+    </template>
+</div>
+{% endblock %}

@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/shopware/shopware/trunk/src/Core/System/SystemConfig/Schema/config.xsd">
+
+    <!-- KI-Bildkennzeichnung: imagor-Anbindung -->
+    <card>
+        <title>KI-Bildkennzeichnung (imagor)</title>
+        <title lang="en-GB">AI image labeling (imagor)</title>
+
+        <input-field type="bool">
+            <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
+            <name>imagorLabelingEnabled</name>
+            <label>KI-Wasserzeichen aktiviert</label>
+            <label lang="en-GB">AI watermark enabled</label>
+            <helpText>Schaltet die Kennzeichnung komplett ab, auch wenn eine Basis-URL gepflegt ist.</helpText>
+            <helpText lang="en-GB">Turns the labeling off completely, even if a base URL is configured.</helpText>
+            <defaultValue>true</defaultValue>
+        </input-field>
+
+        <input-field type="url">
+            <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
+            <name>imagorBaseUrl</name>
+            <label>Basis-URL des imagor-Dienstes</label>
+            <label lang="en-GB">imagor service base URL</label>
+            <placeholder>https://img.example.com</placeholder>
+            <helpText>Ohne gesetzte URL werden Bild-URLs unverändert ausgeliefert (kein KI-Wasserzeichen).</helpText>
+            <helpText lang="en-GB">Without a configured URL, image URLs are delivered unchanged (no AI watermark).</helpText>
+        </input-field>
+
+        <component name="sw-media-field">
+            <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
+            <name>imagorLogoMediaId</name>
+            <label>Logo (Badge "Bild ist KI generiert")</label>
+            <label lang="en-GB">Logo ("AI generated image" badge)</label>
+            <helpText>Über die Shopware-Medienverwaltung ausgewählt. Leer lassen, um nur den Text ohne Logo einzubrennen. Bitte bereits in der gewünschten Zielgröße hochladen (siehe Logo-Breite/-Höhe unten) — es wird nicht automatisch skaliert.</helpText>
+            <helpText lang="en-GB">Selected via the Shopware media manager. Leave empty to burn in text only, without a logo. Please upload it already at the desired target size (see logo width/height below) — it is not resized automatically.</helpText>
+        </component>
+
+        <input-field type="single-select">
+            <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
+            <name>imagorLogoPosition</name>
+            <label>Position von Logo und Text</label>
+            <label lang="en-GB">Logo and text position</label>
+            <helpText>Der Text wird immer zur Bildmitte hin oberhalb/unterhalb des Logos angeordnet.</helpText>
+            <helpText lang="en-GB">The text is always placed toward the center of the image, above/below the logo.</helpText>
+            <options>
+                <option>
+                    <id>top-left</id>
+                    <name>Oben links</name>
+                    <name lang="en-GB">Top left</name>
+                </option>
+                <option>
+                    <id>top-right</id>
+                    <name>Oben rechts</name>
+                    <name lang="en-GB">Top right</name>
+                </option>
+                <option>
+                    <id>bottom-left</id>
+                    <name>Unten links</name>
+                    <name lang="en-GB">Bottom left</name>
+                </option>
+                <option>
+                    <id>bottom-right</id>
+                    <name>Unten rechts</name>
+                    <name lang="en-GB">Bottom right</name>
+                </option>
+            </options>
+            <defaultValue>bottom-right</defaultValue>
+        </input-field>
+
+        <input-field type="int">
+            <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
+            <name>imagorLogoWidth</name>
+            <label>Logo-Breite (px)</label>
+            <label lang="en-GB">Logo width (px)</label>
+            <helpText>Muss der tatsächlichen Breite der hochgeladenen Logo-Datei entsprechen (wird für die Text-Positionierung oberhalb/unterhalb des Logos benötigt).</helpText>
+            <helpText lang="en-GB">Must match the actual width of the uploaded logo file (used to position the text above/below the logo).</helpText>
+            <defaultValue>80</defaultValue>
+        </input-field>
+
+        <input-field type="int">
+            <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
+            <name>imagorLogoHeight</name>
+            <label>Logo-Höhe (px)</label>
+            <label lang="en-GB">Logo height (px)</label>
+            <helpText>Muss der tatsächlichen Höhe der hochgeladenen Logo-Datei entsprechen.</helpText>
+            <helpText lang="en-GB">Must match the actual height of the uploaded logo file.</helpText>
+            <defaultValue>24</defaultValue>
+        </input-field>
+
+        <input-field type="int">
+            <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
+            <name>imagorLogoAlpha</name>
+            <label>Logo-Transparenz (0 = deckend, 100 = unsichtbar)</label>
+            <label lang="en-GB">Logo transparency (0 = opaque, 100 = invisible)</label>
+            <defaultValue>0</defaultValue>
+        </input-field>
+
+        <input-field type="int">
+            <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
+            <name>imagorMargin</name>
+            <label>Abstand vom Bildrand (px)</label>
+            <label lang="en-GB">Margin from image edge (px)</label>
+            <helpText>Wird auch als Abstand zwischen Text und Logo verwendet.</helpText>
+            <helpText lang="en-GB">Also used as the gap between text and logo.</helpText>
+            <defaultValue>10</defaultValue>
+        </input-field>
+
+        <input-field type="int">
+            <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
+            <name>imagorLabelSize</name>
+            <label>Text-Schriftgröße (px)</label>
+            <label lang="en-GB">Text font size (px)</label>
+            <defaultValue>16</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
+            <name>imagorLabelColor</name>
+            <label>Text-Farbe</label>
+            <label lang="en-GB">Text color</label>
+            <placeholder>white</placeholder>
+            <helpText>Farbname oder Hex-Wert, wie von imagor unterstützt.</helpText>
+            <helpText lang="en-GB">Color name or hex value, as supported by imagor.</helpText>
+            <defaultValue>white</defaultValue>
+        </input-field>
+
+        <input-field type="int">
+            <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
+            <name>imagorLabelAlpha</name>
+            <label>Text-Transparenz (0 = deckend, 100 = unsichtbar)</label>
+            <label lang="en-GB">Text transparency (0 = opaque, 100 = invisible)</label>
+            <defaultValue>10</defaultValue>
+        </input-field>
+    </card>
+
+    <!-- Modul 2 + 3: Debug-Logging -->
+    <card>
+        <title>Debug-Einstellungen</title>
+        <title lang="en-GB">Debug Settings</title>
+
+        <input-field type="bool">
+            <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
+            <name>debugLoggingEnabled</name>
+            <label>Debug-Logging aktivieren</label>
+            <label lang="en-GB">Enable debug logging</label>
+            <helpText>Im Debug-Modus werden alle Entscheidungspfade geloggt. Ohne Debug-Modus werden nur Fehler geloggt. Log-Datei: var/log/wsc_ai_seo_tools_debug.log</helpText>
+            <helpText lang="en-GB">In debug mode all decision paths are logged. Without debug mode only errors are logged. Log file: var/log/wsc_ai_seo_tools_debug.log</helpText>
+            <defaultValue>false</defaultValue>
+        </input-field>
+    </card>
+
+</config>

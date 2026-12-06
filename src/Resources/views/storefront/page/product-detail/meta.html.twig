@@ -1,0 +1,14 @@
+{% sw_extends '@Storefront/storefront/page/product-detail/meta.html.twig' %}
+
+{# Modul 2: Canonical-Tag für Produktvarianten überschreiben #}
+{% block layout_head_canonical %}
+    {% if page.metaInformation.canonical %}
+        <link rel="canonical" href="{{ page.metaInformation.canonical }}"/>
+    {% else %}
+        {# Kein Plugin-Canonical gesetzt → Shopware-Standard verwenden #}
+        {{ parent() }}
+    {% endif %}
+{% endblock %}
+
+{# Modul 3: Robots-Meta-Tag – wird vom Subscriber via MetaInformation::setRobots() gesetzt
+   und von Shopware automatisch gerendert. Kein eigener Block nötig. #}

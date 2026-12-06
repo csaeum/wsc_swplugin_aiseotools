@@ -1,0 +1,27 @@
+{% block sw_cms_element_wsc_subcategory_columns_config %}
+<div class="sw-cms-el-config-wsc-subcategory-columns">
+    {% block sw_cms_element_wsc_subcategory_columns_config_category %}
+    <sw-entity-single-select
+        v-model:value="element.config.category.value"
+        entity="category"
+        class="sw-cms-el-config-wsc-subcategory-columns__category"
+        :label="$t('wsc-cms.elements.subcategoryColumns.config.label.category')"
+        :help-text="$t('wsc-cms.elements.subcategoryColumns.config.helpText.category')"
+        :placeholder="$t('wsc-cms.elements.subcategoryColumns.config.placeholder.category')"
+        show-clearable-button
+        @update:value="emitUpdate"
+    />
+    {% endblock %}
+
+    {% block sw_cms_element_wsc_subcategory_columns_config_column_classes %}
+    <mt-text-field
+        v-model="element.config.columnClasses.value"
+        class="sw-cms-el-config-wsc-subcategory-columns__column-classes"
+        :label="$t('wsc-cms.elements.subcategoryColumns.config.label.columnClasses')"
+        :help-text="$t('wsc-cms.elements.subcategoryColumns.config.helpText.columnClasses')"
+        placeholder="col-6 col-md-4"
+        @update:model-value="emitUpdate"
+    />
+    {% endblock %}
+</div>
+{% endblock %}

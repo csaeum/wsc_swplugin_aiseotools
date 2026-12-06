@@ -1,0 +1,2 @@
+const s='{% block sw_cms_element_wsc_subcategory_columns_preview %} <div class="sw-cms-el-preview-wsc-subcategory-columns"> <div class="sw-cms-el-preview-wsc-subcategory-columns__column"></div> <div class="sw-cms-el-preview-wsc-subcategory-columns__column"></div> <div class="sw-cms-el-preview-wsc-subcategory-columns__column"></div> </div> {% endblock %}',c={template:s};export{c as default};
+//# sourceMappingURL=index-imedZNHd.js.map

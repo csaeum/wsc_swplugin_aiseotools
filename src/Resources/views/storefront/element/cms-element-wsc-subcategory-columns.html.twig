@@ -1,0 +1,17 @@
+{% block element_wsc_subcategory_columns %}
+    {% set columnClasses = element.data.columnClasses %}
+
+    {% if element.data.categories is not empty %}
+        <div class="cms-element-wsc-subcategory-columns row">
+            {% for category in element.data.categories %}
+                {% block element_wsc_subcategory_columns_item %}
+                    <div class="{{ columnClasses }}">
+                        <a href="{{ category.seoUrl }}" class="wsc-subcategory-columns__link">
+                            {{ category.translated.name }}
+                        </a>
+                    </div>
+                {% endblock %}
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

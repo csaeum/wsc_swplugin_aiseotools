@@ -1,0 +1,31 @@
+{
+    "name": "wsc/wsc-sw-plugin-ai-seo-tools",
+    "description": "Shopware 6 Plugin: Canonical-URL für Produktvarianten, Robots-Meta-Tag",
+    "type": "shopware-platform-plugin",
+    "version": "1.8.0",
+    "license": "GPL-3.0-or-later",
+    "require": {
+        "shopware/core": "~6.7.0"
+    },
+    "extra": {
+        "shopware-plugin-class": "WSC\\WSCSWPluginAiSeoTools\\WSCSWPluginAiSeoTools",
+        "label": {
+            "de-DE": "WSC | AI SEO Tools",
+            "en-GB": "WSC | AI SEO Tools"
+        },
+        "description": {
+            "de-DE": "Canonical-URL für Produktvarianten und Robots-Meta-Tag Steuerung",
+            "en-GB": "Canonical URL for product variants and robots meta tag control"
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "WSC\\WSCSWPluginAiSeoTools\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "WSC\\WSCSWPluginAiSeoTools\\Tests\\": "tests/"
+        }
+    }
+}

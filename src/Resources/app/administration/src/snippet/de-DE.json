@@ -1,0 +1,41 @@
+{
+    "apps": {
+        "sw-cms": {
+            "detail": {
+                "label": {
+                    "blockCategory": {
+                        "wsc-ai-seo": "WSC AI-SEO"
+                    }
+                }
+            }
+        }
+    },
+    "wsc-cms": {
+        "elements": {
+            "subcategoryColumns": {
+                "label": "Unterkategorien-Spalten",
+                "component": {
+                    "placeholder": "Bitte eine Kategorie mit Unterkategorien auswählen"
+                },
+                "config": {
+                    "label": {
+                        "category": "Kategorie",
+                        "columnClasses": "Spalten-Breite (Bootstrap-Klassen)"
+                    },
+                    "helpText": {
+                        "category": "Die direkten Unterkategorien dieser Kategorie werden als Spalten angezeigt.",
+                        "columnClasses": "Bootstrap-Grid-Klassen je Spalte, z. B. \"col-6 col-md-4\"."
+                    },
+                    "placeholder": {
+                        "category": "Kategorie auswählen"
+                    }
+                }
+            }
+        },
+        "blocks": {
+            "subcategoryColumns": {
+                "label": "Unterkategorien-Spalten"
+            }
+        }
+    }
+}

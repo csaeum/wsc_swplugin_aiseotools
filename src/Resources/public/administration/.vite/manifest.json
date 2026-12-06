@@ -1,0 +1,54 @@
+{
+  "main.js": {
+    "file": "assets/w-s-c-s-w-plugin-ai-seo-tools-DWoki99z.js",
+    "name": "w-s-c-s-w-plugin-ai-seo-tools",
+    "src": "main.js",
+    "isEntry": true,
+    "dynamicImports": [
+      "module/sw-cms/elements/wsc-subcategory-columns/preview/index.js",
+      "module/sw-cms/elements/wsc-subcategory-columns/config/index.js",
+      "module/sw-cms/elements/wsc-subcategory-columns/component/index.js",
+      "module/sw-cms/blocks/wsc-ai-seo/wsc-subcategory-columns/preview/index.js",
+      "module/sw-cms/blocks/wsc-ai-seo/wsc-subcategory-columns/component/index.js"
+    ]
+  },
+  "module/sw-cms/blocks/wsc-ai-seo/wsc-subcategory-columns/component/index.js": {
+    "file": "assets/index-abEpHK-X.js",
+    "name": "index",
+    "src": "module/sw-cms/blocks/wsc-ai-seo/wsc-subcategory-columns/component/index.js",
+    "isDynamicEntry": true
+  },
+  "module/sw-cms/blocks/wsc-ai-seo/wsc-subcategory-columns/preview/index.js": {
+    "file": "assets/index-C1WFrsa1.js",
+    "name": "index",
+    "src": "module/sw-cms/blocks/wsc-ai-seo/wsc-subcategory-columns/preview/index.js",
+    "isDynamicEntry": true,
+    "css": [
+      "assets/index-Be0_7Jp3.css"
+    ]
+  },
+  "module/sw-cms/elements/wsc-subcategory-columns/component/index.js": {
+    "file": "assets/index-BtNB_Njo.js",
+    "name": "index",
+    "src": "module/sw-cms/elements/wsc-subcategory-columns/component/index.js",
+    "isDynamicEntry": true,
+    "css": [
+      "assets/index-CyljOQjN.css"
+    ]
+  },
+  "module/sw-cms/elements/wsc-subcategory-columns/config/index.js": {
+    "file": "assets/index-78NNfxQC.js",
+    "name": "index",
+    "src": "module/sw-cms/elements/wsc-subcategory-columns/config/index.js",
+    "isDynamicEntry": true
+  },
+  "module/sw-cms/elements/wsc-subcategory-columns/preview/index.js": {
+    "file": "assets/index-imedZNHd.js",
+    "name": "index",
+    "src": "module/sw-cms/elements/wsc-subcategory-columns/preview/index.js",
+    "isDynamicEntry": true,
+    "css": [
+      "assets/index-Blud1ITk.css"
+    ]
+  }
+}

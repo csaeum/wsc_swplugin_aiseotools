@@ -1,0 +1,27 @@
+.sw-cms-el-wsc-subcategory-columns {
+    padding: 20px;
+
+    &__grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    &__column {
+        padding: 8px 16px;
+        background: #f5f5f9;
+        border-radius: 4px;
+    }
+
+    &__placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 80px;
+        border: 1px dashed #d1d9e0;
+        border-radius: 4px;
+        color: #758ca3;
+        text-align: center;
+        padding: 20px;
+    }
+}

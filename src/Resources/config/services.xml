@@ -1,0 +1,93 @@
+<?xml version="1.0" ?>
+
+<container xmlns="http://symfony.com/schema/dic/services"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:schemaLocation="http://symfony.com/schema/dic/services http://symfony.com/schema/dic/services/services-1.0.xsd">
+
+    <services>
+
+        <!-- Custom Fields Installation -->
+        <service id="WSC\WSCSWPluginAiSeoTools\Service\CustomFieldsInstaller">
+            <argument type="service" id="custom_field_set.repository"/>
+            <argument type="service" id="custom_field_set_relation.repository"/>
+            <argument type="service" id="custom_field.repository"/>
+            <argument type="service" id="Doctrine\DBAL\Connection"/>
+        </service>
+
+        <!-- Modul 2 + 3: Debug-Logger -->
+        <service id="WSC\WSCSWPluginAiSeoTools\Service\DebugLogger">
+            <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+            <argument>%kernel.project_dir%</argument>
+        </service>
+
+        <!-- Modul 2 + 3: Produkt-Seiten-Subscriber -->
+        <service id="WSC\WSCSWPluginAiSeoTools\Subscriber\ProductPageSubscriber">
+            <argument type="service" id="product.repository"/>
+            <argument type="service" id="router"/>
+            <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+            <argument type="service" id="WSC\WSCSWPluginAiSeoTools\Service\DebugLogger"/>
+            <tag name="kernel.event_subscriber"/>
+        </service>
+
+        <!-- Modul 4: Sitemap-Subscriber – Varianten-Ausschluss -->
+        <service id="WSC\WSCSWPluginAiSeoTools\Subscriber\SitemapSubscriber">
+            <tag name="kernel.event_subscriber"/>
+        </service>
+
+        <!-- Modul 4: Sitemap URL-Provider für Hauptartikel mit aktivem Canonical -->
+        <service id="WSC\WSCSWPluginAiSeoTools\Sitemap\Provider\SitemapCanonicalProductUrlProvider">
+            <argument type="service" id="Doctrine\DBAL\Connection"/>
+            <argument type="service" id="router"/>
+            <tag name="shopware.sitemap_url_provider"/>
+        </service>
+
+        <!-- KI-Bildkennzeichnung: Upload-Subscriber (dispatcht nur die Scan-Message) -->
+        <service id="WSC\WSCSWPluginAiSeoTools\Subscriber\MediaUploadSubscriber">
+            <argument type="service" id="Symfony\Component\Messenger\MessageBusInterface"/>
+            <tag name="kernel.event_subscriber"/>
+        </service>
+
+        <!-- KI-Bildkennzeichnung: C2PA-Scanner (shellt zu c2patool aus) -->
+        <service id="WSC\WSCSWPluginAiSeoTools\Service\MediaAiContentScanner">
+            <argument type="service" id="shopware.filesystem.public"/>
+            <argument type="service" id="WSC\WSCSWPluginAiSeoTools\Service\DebugLogger"/>
+        </service>
+
+        <!-- KI-Bildkennzeichnung: Async Scan-Handler (läuft im bestehenden Worker-Container) -->
+        <service id="WSC\WSCSWPluginAiSeoTools\Message\ScanMediaForAiContentHandler">
+            <argument type="service" id="media.repository"/>
+            <argument type="service" id="WSC\WSCSWPluginAiSeoTools\Service\MediaAiContentScanner"/>
+            <argument type="service" id="WSC\WSCSWPluginAiSeoTools\Service\DebugLogger"/>
+            <tag name="messenger.message_handler"/>
+        </service>
+
+        <!-- KI-Bildkennzeichnung: imagor-URL-Bau (gemeinsam für Thumbnail-Hook und Basis-URL-Decorator) -->
+        <service id="WSC\WSCSWPluginAiSeoTools\Service\ImagorUrlBuilder">
+            <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+            <argument type="service" id="media.repository"/>
+            <argument type="service" id="request_stack"/>
+            <argument type="service" id="Doctrine\DBAL\Connection"/>
+        </service>
+
+        <!-- KI-Bildkennzeichnung: Remote-Thumbnail-URL-Hook (ResolveRemoteThumbnailUrlExtension) -->
+        <service id="WSC\WSCSWPluginAiSeoTools\Subscriber\RemoteThumbnailUrlSubscriber">
+            <argument type="service" id="WSC\WSCSWPluginAiSeoTools\Service\ImagorUrlBuilder"/>
+            <tag name="kernel.event_subscriber"/>
+        </service>
+
+        <!-- KI-Bildkennzeichnung: Basis-Media-URL-Decorator (AbstractMediaUrlGenerator) -->
+        <service id="WSC\WSCSWPluginAiSeoTools\Media\ImagorMediaUrlGenerator"
+                 decorates="Shopware\Core\Content\Media\Core\Application\AbstractMediaUrlGenerator">
+            <argument type="service" id="WSC\WSCSWPluginAiSeoTools\Media\ImagorMediaUrlGenerator.inner"/>
+            <argument type="service" id="Doctrine\DBAL\Connection"/>
+            <argument type="service" id="WSC\WSCSWPluginAiSeoTools\Service\ImagorUrlBuilder"/>
+        </service>
+
+        <!-- CMS-Block "Unterkategorien-Spalten" (Issue #19) -->
+        <service id="WSC\WSCSWPluginAiSeoTools\Cms\SubcategoryColumnsCmsElementResolver">
+            <argument type="service" id="sales_channel.category.repository"/>
+            <tag name="shopware.cms.data_resolver"/>
+        </service>
+
+    </services>
+</container>

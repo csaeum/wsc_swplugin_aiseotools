@@ -1,0 +1,29 @@
+{
+  "base": "/bundles/wscswpluginaiseotools/administration/",
+  "entryPoints": {
+    "w-s-c-s-w-plugin-ai-seo-tools": {
+      "css": [],
+      "dynamic": [
+        "/bundles/wscswpluginaiseotools/administration/assets/index-imedZNHd.js",
+        "/bundles/wscswpluginaiseotools/administration/assets/index-78NNfxQC.js",
+        "/bundles/wscswpluginaiseotools/administration/assets/index-BtNB_Njo.js",
+        "/bundles/wscswpluginaiseotools/administration/assets/index-C1WFrsa1.js",
+        "/bundles/wscswpluginaiseotools/administration/assets/index-abEpHK-X.js"
+      ],
+      "js": [
+        "/bundles/wscswpluginaiseotools/administration/assets/w-s-c-s-w-plugin-ai-seo-tools-DWoki99z.js"
+      ],
+      "legacy": false,
+      "preload": []
+    }
+  },
+  "legacy": false,
+  "metadatas": {},
+  "version": [
+    "7.1.0",
+    7,
+    1,
+    0
+  ],
+  "viteServer": null
+}

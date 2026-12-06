@@ -1,0 +1,41 @@
+{
+    "apps": {
+        "sw-cms": {
+            "detail": {
+                "label": {
+                    "blockCategory": {
+                        "wsc-ai-seo": "WSC AI-SEO"
+                    }
+                }
+            }
+        }
+    },
+    "wsc-cms": {
+        "elements": {
+            "subcategoryColumns": {
+                "label": "Subcategory columns",
+                "component": {
+                    "placeholder": "Please select a category with subcategories"
+                },
+                "config": {
+                    "label": {
+                        "category": "Category",
+                        "columnClasses": "Column width (Bootstrap classes)"
+                    },
+                    "helpText": {
+                        "category": "The direct subcategories of this category are displayed as columns.",
+                        "columnClasses": "Bootstrap grid classes per column, e.g. \"col-6 col-md-4\"."
+                    },
+                    "placeholder": {
+                        "category": "Select category"
+                    }
+                }
+            }
+        },
+        "blocks": {
+            "subcategoryColumns": {
+                "label": "Subcategory columns"
+            }
+        }
+    }
+}
