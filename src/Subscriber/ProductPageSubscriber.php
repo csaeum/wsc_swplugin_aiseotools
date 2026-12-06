@@ -1,4 +1,15 @@
-<?php declare(strict_types=1);
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of wsc_swplugin_aiseotools.
+ *
+ * (c) Christian Säum <Christian.Saeum@Web-SEO-Consulting.eu> - Web-SEO-Consulting.eu
+ *
+ * This source file is subject to the GNU Affero General Public License v3
+ * that is bundled with this source code in the file LICENSE.
+ */
 
 namespace WSC\WSCSWPluginAiSeoTools\Subscriber;
 
@@ -6,6 +17,8 @@ use Shopware\Core\Content\Product\ProductEntity;
 use Shopware\Core\Content\Product\SalesChannel\SalesChannelProductEntity;
 use Shopware\Core\Defaults;
 use Shopware\Core\Framework\Context;
+use Shopware\Core\Framework\DataAbstractionLayer\Entity;
+use Shopware\Core\Framework\DataAbstractionLayer\EntityCollection;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
@@ -32,6 +45,9 @@ class ProductPageSubscriber implements EventSubscriberInterface
      */
     private const GLOBAL_ROBOTS_CONFIG_KEY = 'core.basicInformation.metaRobots';
 
+    /**
+     * @param EntityRepository<EntityCollection<Entity>> $productRepository
+     */
     public function __construct(
         private readonly EntityRepository $productRepository,
         private readonly RouterInterface $router,
@@ -330,7 +346,9 @@ class ProductPageSubscriber implements EventSubscriberInterface
                 UrlGeneratorInterface::ABSOLUTE_URL
             );
         } catch (\Throwable $e) {
-            $this->logger->error('Canonical: URL-Generierung fehlgeschlagen', $e,
+            $this->logger->error(
+                'Canonical: URL-Generierung fehlgeschlagen',
+                $e,
                 $context->getSalesChannelId()
             );
             return null;

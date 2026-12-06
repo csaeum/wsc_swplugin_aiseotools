@@ -1,0 +1,145 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Parameter \#1 \$categories of method WSC\\WSCSWPluginAiSeoTools\\Cms\\Struct\\SubcategoryColumnsStruct\:\:setCategories\(\) expects Shopware\\Core\\Framework\\DataAbstractionLayer\\EntityCollection\<Shopware\\Core\\Framework\\DataAbstractionLayer\\Entity\>\|null, Shopware\\Core\\Framework\\DataAbstractionLayer\\Search\\EntitySearchResult\<Shopware\\Core\\Framework\\DataAbstractionLayer\\EntityCollection\<Shopware\\Core\\Framework\\DataAbstractionLayer\\Entity\>\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Cms/SubcategoryColumnsCmsElementResolver.php
+
+		-
+			message: '#^Do not use Shopware\\Core\\Framework\\Context\:\:createDefaultContext\(\) function in code\.$#'
+			identifier: shopware.disallow.default.context.creation
+			count: 1
+			path: src/Message/ScanMediaForAiContentHandler.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: src/Message/ScanMediaForAiContentHandler.php
+
+		-
+			message: '#^Call to an undefined method Shopware\\Core\\Framework\\DataAbstractionLayer\\Entity\:\:getId\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Service/CustomFieldsInstaller.php
+
+		-
+			message: '#^Call to an undefined method Shopware\\Core\\Framework\\DataAbstractionLayer\\Entity\:\:getType\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Service/CustomFieldsInstaller.php
+
+		-
+			message: '#^EntityRepository method calls are not allowed within loops\. This can lead to unexpected N\:1 queries\.$#'
+			identifier: shopware.noEntityRepositoryInLoop
+			count: 4
+			path: src/Service/CustomFieldsInstaller.php
+
+		-
+			message: '#^Method WSC\\WSCSWPluginAiSeoTools\\Service\\CustomFieldsInstaller\:\:addRelation\(\) has parameter \$definition with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/CustomFieldsInstaller.php
+
+		-
+			message: '#^Method WSC\\WSCSWPluginAiSeoTools\\Service\\CustomFieldsInstaller\:\:installSet\(\) has parameter \$definition with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/CustomFieldsInstaller.php
+
+		-
+			message: '#^Method WSC\\WSCSWPluginAiSeoTools\\Service\\CustomFieldsInstaller\:\:uninstallSet\(\) has parameter \$definition with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/CustomFieldsInstaller.php
+
+		-
+			message: '#^Method WSC\\WSCSWPluginAiSeoTools\\Service\\CustomFieldsInstaller\:\:upsertCustomField\(\) has parameter \$fieldDefinition with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Service/CustomFieldsInstaller.php
+
+		-
+			message: '#^Usage of file_put_contents is forbidden to local files\. Use temporary directory with sys_get_temp_dir\(\) if needed\.$#'
+			identifier: shopware.forbidLocalDiskWrite
+			count: 1
+			path: src/Service/DebugLogger.php
+
+		-
+			message: '#^Cannot cast array\<mixed\>\|bool\|float\|int\|string\|null to string\.$#'
+			identifier: cast.string
+			count: 3
+			path: src/Service/ImagorUrlBuilder.php
+
+		-
+			message: '#^Constant WSC\\WSCSWPluginAiSeoTools\\Service\\ImagorUrlBuilder\:\:CONFIG_KEY_LOGO_WIDTH is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: src/Service/ImagorUrlBuilder.php
+
+		-
+			message: '#^Constant WSC\\WSCSWPluginAiSeoTools\\Service\\ImagorUrlBuilder\:\:DEFAULT_LOGO_WIDTH is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: src/Service/ImagorUrlBuilder.php
+
+		-
+			message: '#^Do not use Shopware\\Core\\Framework\\Context\:\:createDefaultContext\(\) function in code\.$#'
+			identifier: shopware.disallow.default.context.creation
+			count: 1
+			path: src/Service/ImagorUrlBuilder.php
+
+		-
+			message: '#^Usage of file_put_contents is forbidden to local files\. Use temporary directory with sys_get_temp_dir\(\) if needed\.$#'
+			identifier: shopware.forbidLocalDiskWrite
+			count: 1
+			path: src/Service/MediaAiContentScanner.php
+
+		-
+			message: '#^Usage of unlink is forbidden to local files\. Use temporary directory with sys_get_temp_dir\(\) if needed\.$#'
+			identifier: shopware.forbidLocalDiskWrite
+			count: 1
+			path: src/Service/MediaAiContentScanner.php
+
+		-
+			message: '#^Method WSC\\WSCSWPluginAiSeoTools\\Subscriber\\ProductPageSubscriber\:\:loadParentWithLanguageFallback\(\) should return Shopware\\Core\\Content\\Product\\ProductEntity\|null but returns Shopware\\Core\\Framework\\DataAbstractionLayer\\Entity\.$#'
+			identifier: return.type
+			count: 3
+			path: src/Subscriber/ProductPageSubscriber.php
+
+		-
+			message: '#^Parameter \#1 \$product of method WSC\\WSCSWPluginAiSeoTools\\Subscriber\\ProductPageSubscriber\:\:getCanonicalActive\(\) expects Shopware\\Core\\Content\\Product\\ProductEntity, Shopware\\Core\\Framework\\DataAbstractionLayer\\Entity given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Subscriber/ProductPageSubscriber.php
+
+		-
+			message: '#^Method WSC\\WSCSWPluginAiSeoTools\\WSCSWPluginAiSeoTools\:\:getCustomFieldsInstaller\(\) should return WSC\\WSCSWPluginAiSeoTools\\Service\\CustomFieldsInstaller but returns object\.$#'
+			identifier: return.type
+			count: 1
+			path: src/WSCSWPluginAiSeoTools.php
+
+		-
+			message: '#^Method WSC\\WSCSWPluginAiSeoTools\\WSCSWPluginAiSeoTools\:\:getSystemConfigService\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: src/WSCSWPluginAiSeoTools.php
+
+		-
+			message: '#^Parameter \#1 \$customFieldSetRepository of class WSC\\WSCSWPluginAiSeoTools\\Service\\CustomFieldsInstaller constructor expects Shopware\\Core\\Framework\\DataAbstractionLayer\\EntityRepository\<Shopware\\Core\\Framework\\DataAbstractionLayer\\EntityCollection\<Shopware\\Core\\Framework\\DataAbstractionLayer\\Entity\>\>, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/WSCSWPluginAiSeoTools.php
+
+		-
+			message: '#^Parameter \#2 \$customFieldSetRelationRepository of class WSC\\WSCSWPluginAiSeoTools\\Service\\CustomFieldsInstaller constructor expects Shopware\\Core\\Framework\\DataAbstractionLayer\\EntityRepository\<Shopware\\Core\\Framework\\DataAbstractionLayer\\EntityCollection\<Shopware\\Core\\Framework\\DataAbstractionLayer\\Entity\>\>, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/WSCSWPluginAiSeoTools.php
+
+		-
+			message: '#^Parameter \#3 \$customFieldRepository of class WSC\\WSCSWPluginAiSeoTools\\Service\\CustomFieldsInstaller constructor expects Shopware\\Core\\Framework\\DataAbstractionLayer\\EntityRepository\<Shopware\\Core\\Framework\\DataAbstractionLayer\\EntityCollection\<Shopware\\Core\\Framework\\DataAbstractionLayer\\Entity\>\>, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/WSCSWPluginAiSeoTools.php

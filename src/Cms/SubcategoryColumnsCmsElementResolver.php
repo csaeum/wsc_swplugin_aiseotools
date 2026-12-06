@@ -1,4 +1,15 @@
-<?php declare(strict_types=1);
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of wsc_swplugin_aiseotools.
+ *
+ * (c) Christian Säum <Christian.Saeum@Web-SEO-Consulting.eu> - Web-SEO-Consulting.eu
+ *
+ * This source file is subject to the GNU Affero General Public License v3
+ * that is bundled with this source code in the file LICENSE.
+ */
 
 namespace WSC\WSCSWPluginAiSeoTools\Cms;
 
@@ -7,6 +18,8 @@ use Shopware\Core\Content\Cms\DataResolver\CriteriaCollection;
 use Shopware\Core\Content\Cms\DataResolver\Element\AbstractCmsElementResolver;
 use Shopware\Core\Content\Cms\DataResolver\Element\ElementDataCollection;
 use Shopware\Core\Content\Cms\DataResolver\ResolverContext\ResolverContext;
+use Shopware\Core\Framework\DataAbstractionLayer\Entity;
+use Shopware\Core\Framework\DataAbstractionLayer\EntityCollection;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Sorting\FieldSorting;
@@ -33,7 +46,7 @@ use WSC\WSCSWPluginAiSeoTools\Cms\Struct\SubcategoryColumnsStruct;
 class SubcategoryColumnsCmsElementResolver extends AbstractCmsElementResolver
 {
     /**
-     * @param SalesChannelRepository<\Shopware\Core\Content\Category\CategoryCollection> $categoryRepository
+     * @param SalesChannelRepository<EntityCollection<Entity>> $categoryRepository
      */
     public function __construct(
         private readonly SalesChannelRepository $categoryRepository,

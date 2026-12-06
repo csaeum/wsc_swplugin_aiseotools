@@ -1,0 +1,10 @@
+# Controls the content of the release package (git archive). Positive list: everything is
+# left out except what a Shopware plugin needs at runtime. New development files therefore
+# never end up in the ZIP by accident. Checked again by .forgejo/scripts/check-package.sh.
+* export-ignore
+/composer.json -export-ignore
+/LICENSE -export-ignore
+/README.md -export-ignore
+/CHANGELOG*.md -export-ignore
+/src -export-ignore
+/src/** -export-ignore
