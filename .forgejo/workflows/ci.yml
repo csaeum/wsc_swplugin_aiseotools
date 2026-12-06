@@ -1,0 +1,322 @@
+# This file is part of wsc_swplugin_aiseotools.
+#
+# (c) Christian Säum <Christian.Saeum@Web-SEO-Consulting.eu> - Web-SEO-Consulting.eu
+#
+# This source file is subject to the GNU Affero General Public License v3
+# that is bundled with this source code in the file LICENSE.
+#
+# CI for a Shopware 6 plugin on the self-hosted Forgejo runner. No external actions:
+# checkout via git, tools with fixed versions and fixed SHA256 checksums.
+# Background and local commands: CICD-Actions.md.
+name: CI
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+jobs:
+  # Gate: PHP. Forbidden statements (Shopware Store blockers), dependencies, code style,
+  # static analysis (PHPStan level 8 with the Shopware rules) and unit tests.
+  # The Shopware framework is resolved in the job so PHPStan sees the real classes; the
+  # tools run isolated in /tmp and do not touch the plugin's composer.json.
+  php:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container:
+      image: php:8.4-cli@sha256:150f2510d8d74a01a9dffa2fcaf1ec59050b9b8d6cf5c29ffa32b668f4fa0f01
+    defaults:
+      run:
+        shell: bash
+    env:
+      COMPOSER_VERSION: 2.10.3
+      COMPOSER_SHA256: 7a2d379d5b8ffdaa028580ef26494c36d2feef4b178d3dd1473a4dbc5e17c8d6
+      COMPOSER_ALLOW_SUPERUSER: '1'
+      COMPOSER_MEMORY_LIMIT: '-1'
+      SHOPWARE_CONSTRAINT: '~6.7.0'
+    steps:
+      - name: Tools (git, unzip, zip extension, Composer)
+        run: |
+          # deb.debian.org (Fastly) is hard to reach from the runner, the German mirror is fine.
+          sed -i -e "s|http://deb.debian.org/debian-security|http://security.debian.org/debian-security|" \
+              -e "s|http://deb.debian.org/debian|http://ftp.de.debian.org/debian|" /etc/apt/sources.list.d/debian.sources
+          timeout 300 apt-get -o Acquire::Retries=3 update -qq
+          timeout 300 apt-get -o Acquire::Retries=3 install -y -qq --no-install-recommends git unzip libzip-dev ca-certificates >/dev/null
+          docker-php-ext-install -j"$(nproc)" zip >/dev/null
+          curl -fsSL -o /usr/local/bin/composer "https://getcomposer.org/download/${COMPOSER_VERSION}/composer.phar"
+          echo "${COMPOSER_SHA256}  /usr/local/bin/composer" | sha256sum -c --quiet
+          chmod +x /usr/local/bin/composer
+          php --version | head -1
+          composer --version
+
+      - name: Checkout (no external action)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          URL="${GITHUB_SERVER_URL/:\/\//://token:${GITHUB_TOKEN}@}"
+          git init -q .
+          git remote add origin "${URL}/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth 1 origin "${GITHUB_REF}"
+          git checkout -q FETCH_HEAD
+          git log -1 --oneline
+
+      - name: Forbidden statements (die, exit, var_dump, print_r, dd, dump)
+        run: php .forgejo/scripts/forbidden-calls.php src
+
+      - name: composer.json valid
+        if: ${{ !cancelled() }}
+        run: composer validate --no-check-lock --no-check-publish
+
+      - name: Resolve the Shopware framework (real analysis gate)
+        if: ${{ !cancelled() }}
+        run: |
+          composer require "shopware/storefront:${SHOPWARE_CONSTRAINT}" \
+              --no-interaction --no-progress --ignore-platform-reqs --no-scripts --no-plugins
+
+      - name: Dependencies (composer audit)
+        if: ${{ !cancelled() }}
+        # --no-plugins: the framework was resolved with --no-plugins, symfony/runtime is not allowed
+        run: composer audit --no-plugins
+
+      - name: Code style (PHP-CS-Fixer)
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p /tmp/cs-tools
+          composer require --working-dir=/tmp/cs-tools friendsofphp/php-cs-fixer --no-progress
+          PHP_CS_FIXER_IGNORE_ENV=1 /tmp/cs-tools/vendor/bin/php-cs-fixer fix \
+              --dry-run --diff --config=.php-cs-fixer.dist.php
+
+      - name: Analysis (PHPStan level 8 + shopwarelabs/phpstan-shopware)
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p /tmp/phpstan-tools
+          composer require --working-dir=/tmp/phpstan-tools phpstan/phpstan shopwarelabs/phpstan-shopware \
+              --no-progress --ignore-platform-reqs
+          /tmp/phpstan-tools/vendor/bin/phpstan analyse \
+              --configuration=phpstan.neon --no-progress --memory-limit=1G \
+              --autoload-file=vendor/autoload.php
+
+      - name: Tests (PHPUnit, no database)
+        if: ${{ !cancelled() }}
+        run: |
+          if ! find tests -name '*Test.php' 2>/dev/null | grep -q .; then
+            echo "No tests in tests/, skipped."; exit 0
+          fi
+          mkdir -p /tmp/phpunit-tools
+          composer require --working-dir=/tmp/phpunit-tools phpunit/phpunit:^11.5 \
+              --no-progress --ignore-platform-reqs
+          /tmp/phpunit-tools/vendor/bin/phpunit
+
+  # Gate: Shopware Store checks. Validates the package exactly as it will be shipped
+  # (git archive, .gitattributes applied) with shopware-cli against the newest and the
+  # oldest supported Shopware version. Error-level findings fail the job.
+  store:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container:
+      image: php:8.4-cli@sha256:150f2510d8d74a01a9dffa2fcaf1ec59050b9b8d6cf5c29ffa32b668f4fa0f01
+    defaults:
+      run:
+        shell: bash
+    env:
+      SHOPWARE_CLI_VERSION: 0.20.0
+      SHOPWARE_CLI_SHA256: 5b692dd8e508455ae833595cdf742d128fa8c6a2c8eaec74914a422d9df2758c
+      NODE_VERSION: 24.23.0
+      NODE_SHA256: 2fc22187ff0f84142061112bb34fa8e1f5161172f0735b8aa98ba45917fa2369
+      COMPOSER_VERSION: 2.10.3
+      COMPOSER_SHA256: 7a2d379d5b8ffdaa028580ef26494c36d2feef4b178d3dd1473a4dbc5e17c8d6
+      COMPOSER_ALLOW_SUPERUSER: '1'
+      COMPOSER_MEMORY_LIMIT: '-1'
+    steps:
+      - name: Tools (git, zip, Composer, Node.js, shopware-cli)
+        run: |
+          sed -i -e "s|http://deb.debian.org/debian-security|http://security.debian.org/debian-security|" \
+              -e "s|http://deb.debian.org/debian|http://ftp.de.debian.org/debian|" /etc/apt/sources.list.d/debian.sources
+          timeout 300 apt-get -o Acquire::Retries=3 update -qq
+          timeout 300 apt-get -o Acquire::Retries=3 install -y -qq --no-install-recommends git unzip xz-utils libzip-dev ca-certificates >/dev/null
+          docker-php-ext-install -j"$(nproc)" zip >/dev/null
+          curl -fsSL -o /usr/local/bin/composer "https://getcomposer.org/download/${COMPOSER_VERSION}/composer.phar"
+          echo "${COMPOSER_SHA256}  /usr/local/bin/composer" | sha256sum -c --quiet
+          chmod +x /usr/local/bin/composer
+          BIN="${RUNNER_TEMP:-/tmp}/bin"; mkdir -p "${BIN}"; cd "${BIN}"
+          curl -fsSL --retry 3 -o node.tar.xz "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz"
+          echo "${NODE_SHA256}  node.tar.xz" | sha256sum -c --quiet
+          tar -xJf node.tar.xz --strip-components=1 -C /usr/local --exclude='*.md' --exclude=LICENSE
+          curl -fsSL --retry 3 -o cli.tar.gz \
+            "https://github.com/shopware/shopware-cli/releases/download/${SHOPWARE_CLI_VERSION}/shopware-cli_Linux_x86_64.tar.gz"
+          echo "${SHOPWARE_CLI_SHA256}  cli.tar.gz" | sha256sum -c --quiet
+          tar -xzf cli.tar.gz shopware-cli
+          echo "${BIN}" >> "${GITHUB_PATH}"
+          node --version
+
+      - name: Checkout (no external action)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          URL="${GITHUB_SERVER_URL/:\/\//://token:${GITHUB_TOKEN}@}"
+          git init -q .
+          git remote add origin "${URL}/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth 1 origin "${GITHUB_REF}"
+          git checkout -q FETCH_HEAD
+
+      - name: Export the package as it will be shipped
+        run: |
+          NAME="$(php -r '$c = json_decode(file_get_contents("composer.json"), true); $k = $c["extra"]["shopware-plugin-class"]; echo substr($k, (int) strrpos($k, "\\") + 1);')"
+          test -n "${NAME}"
+          mkdir -p "${RUNNER_TEMP:-/tmp}/pkg"
+          git archive --prefix="${NAME}/" HEAD | tar -x -C "${RUNNER_TEMP:-/tmp}/pkg"
+          # Validation settings (documented ignores) are not part of the ZIP but needed by shopware-cli
+          [ -f .shopware-extension.yml ] && cp .shopware-extension.yml "${RUNNER_TEMP:-/tmp}/pkg/${NAME}/"
+          echo "EXT_DIR=${RUNNER_TEMP:-/tmp}/pkg/${NAME}" >> "${GITHUB_ENV}"
+
+      - name: Shopware Store validation (newest supported version)
+        run: shopware-cli extension validate "${EXT_DIR}" --check-against highest --no-interaction --no-update-hint --no-ai-hint
+
+      - name: Shopware Store validation (oldest supported version)
+        if: ${{ !cancelled() }}
+        run: shopware-cli extension validate "${EXT_DIR}" --check-against lowest --no-interaction --no-update-hint --no-ai-hint
+
+  # Gate: security. Secrets (Gitleaks, complete history), vulnerabilities and misconfiguration
+  # (Trivy) and code patterns (Semgrep). Every scan runs even if a previous one failed.
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: python:3.13@sha256:138ea0589fbe6c86a54ec0734b1183d2955f0531285254ea962feb0f1d4d920d
+    defaults:
+      run:
+        shell: bash
+    env:
+      SEMGREP_VERSION: 1.182.0
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+      TRIVY_VERSION: 0.76.2
+      TRIVY_SHA256: bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf
+    steps:
+      - name: Checkout with full history (no external action)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # No --depth: Gitleaks has to see the complete history
+          URL="${GITHUB_SERVER_URL/:\/\//://token:${GITHUB_TOKEN}@}"
+          git init -q .
+          git remote add origin "${URL}/${GITHUB_REPOSITORY}.git"
+          git fetch -q origin "${GITHUB_REF}"
+          git checkout -q FETCH_HEAD
+          git log -1 --oneline
+
+      - name: Install tools
+        run: |
+          pip install --quiet --disable-pip-version-check --root-user-action=ignore \
+            -c .forgejo/semgrep-constraints.txt "semgrep==${SEMGREP_VERSION}"
+          BIN="${RUNNER_TEMP:-/tmp}/bin"
+          mkdir -p "${BIN}"
+          cd "${BIN}"
+          curl -fsSL --connect-timeout 10 --max-time 180 --retry 3 -o gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          curl -fsSL --connect-timeout 10 --max-time 180 --retry 3 -o trivy.tar.gz \
+            "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          echo "${TRIVY_SHA256}  trivy.tar.gz" | sha256sum -c -
+          tar -xzf trivy.tar.gz trivy
+          rm -f ./*.tar.gz
+          echo "${BIN}" >> "${GITHUB_PATH}"
+
+      - name: Secrets in git history (Gitleaks)
+        if: ${{ !cancelled() }}
+        run: gitleaks git --redact --no-banner --verbose .
+
+      - name: Vulnerabilities, misconfiguration, secrets (Trivy)
+        if: ${{ !cancelled() }}
+        env:
+          TRIVY_DB_REPOSITORY: mirror.gcr.io/aquasec/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2
+        run: |
+          trivy fs --quiet --scanners vuln,misconfig,secret --severity HIGH,CRITICAL \
+            --exit-code 1 --skip-dirs .git .
+
+      - name: Code patterns (Semgrep)
+        if: ${{ !cancelled() }}
+        run: |
+          semgrep scan --metrics off --error \
+            --config p/php --config p/javascript --config p/security-audit --config p/secrets .
+
+  # Release: only for release tags (vYYYY-MM-X) and only when all gates are green.
+  # The tag is also the plugin version: v2026-12-1 needs "version": "2026.12.1" in composer.json.
+  # Builds the plugin ZIP (git archive, content controlled by .gitattributes), checks it against
+  # the Shopware packaging rules, and creates the Forgejo release with notes since the previous tag.
+  release:
+    runs-on: ubuntu-latest
+    needs: [php, store, security]
+    if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+    timeout-minutes: 15
+    container:
+      image: php:8.4-cli@sha256:150f2510d8d74a01a9dffa2fcaf1ec59050b9b8d6cf5c29ffa32b668f4fa0f01
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Tools (git, zip, unzip, jq)
+        run: |
+          sed -i -e "s|http://deb.debian.org/debian-security|http://security.debian.org/debian-security|" \
+              -e "s|http://deb.debian.org/debian|http://ftp.de.debian.org/debian|" /etc/apt/sources.list.d/debian.sources
+          timeout 300 apt-get -o Acquire::Retries=3 update -qq
+          timeout 300 apt-get -o Acquire::Retries=3 install -y -qq --no-install-recommends git zip unzip jq curl ca-certificates >/dev/null
+
+      - name: Checkout with full history (no external action)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          URL="${GITHUB_SERVER_URL/:\/\//://token:${GITHUB_TOKEN}@}"
+          git clone -q "${URL}/${GITHUB_REPOSITORY}.git" .
+          git fetch -q --tags origin
+          git checkout -q "${GITHUB_REF_NAME}"
+
+      - name: Check tag format and version
+        run: |
+          echo "${GITHUB_REF_NAME}" | grep -E '^v[0-9]{4}-(0[1-9]|1[0-2])-[1-9][0-9]*$' \
+            || { echo "Tag ${GITHUB_REF_NAME} does not match vYYYY-MM-X"; exit 1; }
+          # v2026-12-1 -> 2026.12.1 (month without leading zero, so the version stays valid SemVer)
+          IFS=- read -r Y M X <<< "${GITHUB_REF_NAME#v}"
+          VERSION="${Y}.$((10#${M})).${X}"
+          echo "VERSION=${VERSION}" >> "${GITHUB_ENV}"
+          echo "Release ${GITHUB_REF_NAME} = plugin version ${VERSION}"
+
+      - name: Build the package and check it against the Shopware rules
+        run: |
+          NAME="$(php -r '$c = json_decode(file_get_contents("composer.json"), true); $k = $c["extra"]["shopware-plugin-class"]; echo substr($k, (int) strrpos($k, "\\") + 1);')"
+          REPO="${GITHUB_REPOSITORY##*/}"
+          ZIP="${REPO}-${GITHUB_REF_NAME}.zip"
+          git archive --format=zip --prefix="${NAME}/" -o "${ZIP}" HEAD
+          unzip -l "${ZIP}"
+          bash .forgejo/scripts/check-package.sh "${ZIP}" "${NAME}" "${VERSION}"
+          bash .forgejo/scripts/release-notes.sh "${GITHUB_REF_NAME}" > "${RUNNER_TEMP:-/tmp}/notes.md"
+          echo "ZIP=${ZIP}" >> "${GITHUB_ENV}"
+
+      - name: Create Forgejo release and attach the ZIP (idempotent)
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          API="${GITHUB_SERVER_URL}/api/v1/repos/${GITHUB_REPOSITORY}"
+          NOTES="${RUNNER_TEMP:-/tmp}/notes.md"
+          BODY="$(jq -n --arg tag "${GITHUB_REF_NAME}" --rawfile notes "${NOTES}" \
+            '{tag_name: $tag, name: $tag, body: $notes}')"
+          # Reuse the release of this tag on a re-run, otherwise create it
+          REL_ID="$(curl -sSL --connect-timeout 10 --max-time 30 -H "Authorization: token ${TOKEN}" \
+            "${API}/releases/tags/${GITHUB_REF_NAME}" | jq -r '.id // empty')"
+          if [ -z "${REL_ID}" ]; then
+            REL_ID="$(curl -fsSL --connect-timeout 10 --max-time 30 -X POST "${API}/releases" \
+              -H "Authorization: token ${TOKEN}" -H "Content-Type: application/json" -d "${BODY}" | jq -r '.id')"
+          else
+            curl -fsSL --connect-timeout 10 --max-time 30 -X PATCH "${API}/releases/${REL_ID}" \
+              -H "Authorization: token ${TOKEN}" -H "Content-Type: application/json" -d "${BODY}" >/dev/null
+          fi
+          # Replace an asset of the same name (re-run)
+          OLD="$(curl -fsSL --connect-timeout 10 --max-time 30 -H "Authorization: token ${TOKEN}" \
+            "${API}/releases/${REL_ID}/assets" | jq -r --arg n "${ZIP}" '.[] | select(.name==$n) | .id')"
+          [ -n "${OLD}" ] && curl -fsSL --connect-timeout 10 --max-time 30 -X DELETE -H "Authorization: token ${TOKEN}" \
+            "${API}/releases/${REL_ID}/assets/${OLD}"
+          curl -fsSL --connect-timeout 10 --max-time 120 -X POST "${API}/releases/${REL_ID}/assets?name=${ZIP}" \
+            -H "Authorization: token ${TOKEN}" -F "attachment=@${ZIP}"

@@ -2,10 +2,17 @@
     "name": "wsc/wsc-sw-plugin-ai-seo-tools",
     "description": "Shopware 6 Plugin: Canonical-URL für Produktvarianten, Robots-Meta-Tag",
     "type": "shopware-platform-plugin",
-    "version": "1.8.0",
-    "license": "GPL-3.0-or-later",
+    "version": "2026.12.1",
+    "license": "AGPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Christian Säum",
+            "email": "Christian.Saeum@Web-SEO-Consulting.eu"
+        }
+    ],
     "require": {
-        "shopware/core": "~6.7.0"
+        "shopware/core": "~6.7.0",
+        "shopware/storefront": "~6.7.0"
     },
     "extra": {
         "shopware-plugin-class": "WSC\\WSCSWPluginAiSeoTools\\WSCSWPluginAiSeoTools",
@@ -14,8 +21,16 @@
             "en-GB": "WSC | AI SEO Tools"
         },
         "description": {
-            "de-DE": "Canonical-URL für Produktvarianten und Robots-Meta-Tag Steuerung",
-            "en-GB": "Canonical URL for product variants and robots meta tag control"
+            "de-DE": "Canonical-URL für Produktvarianten, Robots-Meta-Tag-Steuerung, Unterkategorien-Spalten für Erlebniswelten und C2PA-Kennzeichnung KI-generierter Medien mit Imagor-Vorschaubildern.",
+            "en-GB": "Canonical URLs for product variants, robots meta tag control, subcategory columns for shopping experiences and C2PA labelling of AI-generated media with Imagor thumbnails."
+        },
+        "supportLink": {
+            "de-DE": "https://www.Web-SEO-Consulting.eu/support",
+            "en-GB": "https://www.Web-SEO-Consulting.eu/support"
+        },
+        "manufacturerLink": {
+            "de-DE": "https://www.Web-SEO-Consulting.eu",
+            "en-GB": "https://www.Web-SEO-Consulting.eu"
         }
     },
     "autoload": {

@@ -1,0 +1,20 @@
+# dependabot.yml - wsc_swplugin_aiseotools - START
+# The Forgejo push mirror deletes branches that only exist on GitHub, including
+# Dependabot's. Its pull requests are therefore hints only - apply updates on Forgejo.
+# The reliable channel are the Dependabot alerts (enable once in the repo settings).
+#
+# The plugin has no package.json, so there is no npm ecosystem entry.
+version: 2
+updates:
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+# dependabot.yml - wsc_swplugin_aiseotools - END

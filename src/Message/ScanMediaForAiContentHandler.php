@@ -1,9 +1,22 @@
-<?php declare(strict_types=1);
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of wsc_swplugin_aiseotools.
+ *
+ * (c) Christian Säum <Christian.Saeum@Web-SEO-Consulting.eu> - Web-SEO-Consulting.eu
+ *
+ * This source file is subject to the GNU Affero General Public License v3
+ * that is bundled with this source code in the file LICENSE.
+ */
 
 namespace WSC\WSCSWPluginAiSeoTools\Message;
 
 use Shopware\Core\Content\Media\MediaEntity;
 use Shopware\Core\Framework\Context;
+use Shopware\Core\Framework\DataAbstractionLayer\Entity;
+use Shopware\Core\Framework\DataAbstractionLayer\EntityCollection;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
@@ -20,6 +33,9 @@ use WSC\WSCSWPluginAiSeoTools\Service\MediaAiContentScanner;
 #[AsMessageHandler]
 class ScanMediaForAiContentHandler
 {
+    /**
+     * @param EntityRepository<EntityCollection<Entity>> $mediaRepository
+     */
     public function __construct(
         private readonly EntityRepository $mediaRepository,
         private readonly MediaAiContentScanner $scanner,
