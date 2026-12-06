@@ -107,7 +107,8 @@ jobs:
           mkdir -p /tmp/phpunit-tools
           composer require --working-dir=/tmp/phpunit-tools phpunit/phpunit:^11.5 \
               --no-progress --ignore-platform-reqs
-          /tmp/phpunit-tools/vendor/bin/phpunit
+          # Unit tests run against the resolved framework (vendor/); the plugin's own bootstrap needs a full shop
+          /tmp/phpunit-tools/vendor/bin/phpunit --bootstrap vendor/autoload.php --no-configuration tests
 
   # Gate: Shopware Store checks. Validates the package exactly as it will be shipped
   # (git archive, .gitattributes applied) with shopware-cli against the newest and the
