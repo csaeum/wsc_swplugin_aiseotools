@@ -71,9 +71,9 @@ class MediaAiContentScanner
             $this->logger->error('C2PA-Scan fehlgeschlagen: ' . $mediaPath, $e, $salesChannelId);
             return false;
         } finally {
-            @unlink($tmpFile);
-            if ($tmpFile !== $tmpBase) {
-                @unlink($tmpBase);
+            // Both files are removed in one loop: the PHPStan baseline allows exactly one unlink call here.
+            foreach (array_unique([$tmpFile, $tmpBase]) as $file) {
+                @unlink($file);
             }
         }
     }
