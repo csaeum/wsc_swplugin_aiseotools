@@ -70,7 +70,7 @@ class ScanMediaCommand extends Command
     public static function skipReason(MediaEntity $media, bool $force): ?string
     {
         // Private Medien (interne Admin-Uploads) sind nicht Teil der Kennzeichnungspflicht.
-        if ($media->isPrivate() || $media->getPath() === null || $media->getPath() === '') {
+        if ($media->isPrivate() || trim((string) $media->getPath()) === '') {
             return 'private';
         }
 
@@ -98,7 +98,7 @@ class ScanMediaCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $dryRun = (bool) $input->getOption('dry-run');
         $force = (bool) $input->getOption('force');
-        $context = Context::createDefaultContext();
+        $context = Context::createCLIContext();
 
         $counts = ['examined' => 0, 'queued' => 0, 'private' => 0, 'no-image' => 0, 'classified' => 0];
         $offset = 0;
