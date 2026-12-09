@@ -128,6 +128,8 @@ class SitemapCanonicalProductUrlProvider extends AbstractUrlProvider
         $versionId     = Uuid::fromHexToBytes(Defaults::LIVE_VERSION);
         $salesChannelId = Uuid::fromHexToBytes($context->getSalesChannelId());
 
+        // JSON null wird von JSON_UNQUOTE zum Text "null" und würde als gesetzte
+        // Custom-URL zählen, daher NULLIF(…, 'null') (Issue #5).
         /** @var list<array{id: string, created_at: string, updated_at: string}> $result */
         $result = $this->connection->fetchAllAssociative(
             'SELECT LOWER(HEX(p.id)) AS id, p.created_at, p.updated_at
@@ -146,7 +148,7 @@ class SitemapCanonicalProductUrlProvider extends AbstractUrlProvider
                      AND pt.product_version_id = :versionId
                      AND (
                          IFNULL(JSON_UNQUOTE(JSON_EXTRACT(pt.custom_fields, :behaviorKey)), \'\') IN (:activeValues)
-                         OR IFNULL(JSON_UNQUOTE(JSON_EXTRACT(pt.custom_fields, :customUrlKey)), \'\') != \'\'
+                         OR IFNULL(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(pt.custom_fields, :customUrlKey)), \'null\'), \'\') != \'\'
                      )
                )
              ORDER BY p.auto_increment
