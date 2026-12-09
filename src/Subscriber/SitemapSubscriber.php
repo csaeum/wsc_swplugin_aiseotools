@@ -63,6 +63,9 @@ class SitemapSubscriber implements EventSubscriberInterface
         // Hinweis: custom_fields sind nicht in der product-Tabelle, sondern in
         // product_translation gespeichert. Daher Subquery auf product_translation.
         //
+        // JSON null wird von JSON_UNQUOTE zum Text "null" und würde als gesetzte
+        // Custom-URL zählen, daher NULLIF(…, 'null') (Issue #5).
+        //
         // NOT EXISTS prüft ob es eine Übersetzung des Hauptartikels gibt, die
         // canonical = active ODER eine Custom-URL gesetzt hat.
         $query->andWhere(
@@ -72,7 +75,7 @@ class SitemapSubscriber implements EventSubscriberInterface
                 AND wsc_pt.product_version_id = :wscLiveVersionId
                 AND (
                     IFNULL(JSON_UNQUOTE(JSON_EXTRACT(wsc_pt.custom_fields, :wscCanonicalBehaviorKey)), \'\') IN (:wscCanonicalActiveValues)
-                    OR IFNULL(JSON_UNQUOTE(JSON_EXTRACT(wsc_pt.custom_fields, :wscCanonicalCustomUrlKey)), \'\') != \'\'
+                    OR IFNULL(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(wsc_pt.custom_fields, :wscCanonicalCustomUrlKey)), \'null\'), \'\') != \'\'
                 )
             ))'
         );
