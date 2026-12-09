@@ -53,6 +53,13 @@
             <argument type="service" id="WSC\WSCSWPluginAiSeoTools\Service\DebugLogger"/>
         </service>
 
+        <!-- KI-Bildkennzeichnung: Konsolenbefehl für den nachträglichen Scan vorhandener Medien -->
+        <service id="WSC\WSCSWPluginAiSeoTools\Command\ScanMediaCommand">
+            <argument type="service" id="media.repository"/>
+            <argument type="service" id="Symfony\Component\Messenger\MessageBusInterface"/>
+            <tag name="console.command"/>
+        </service>
+
         <!-- KI-Bildkennzeichnung: Async Scan-Handler (läuft im bestehenden Worker-Container) -->
         <service id="WSC\WSCSWPluginAiSeoTools\Message\ScanMediaForAiContentHandler">
             <argument type="service" id="media.repository"/>
