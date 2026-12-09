@@ -5,65 +5,78 @@
 
     <!-- KI-Bildkennzeichnung: imagor-Anbindung -->
     <card>
-        <title>KI-Bildkennzeichnung (imagor)</title>
+        <title lang="de-DE">KI-Bildkennzeichnung (imagor)</title>
         <title lang="en-GB">AI image labeling (imagor)</title>
+        <title lang="fr-FR">Étiquetage des images IA (imagor)</title>
 
         <input-field type="bool">
             <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
             <name>imagorLabelingEnabled</name>
-            <label>KI-Wasserzeichen aktiviert</label>
+            <label lang="de-DE">KI-Wasserzeichen aktiviert</label>
             <label lang="en-GB">AI watermark enabled</label>
-            <helpText>Schaltet die Kennzeichnung komplett ab, auch wenn eine Basis-URL gepflegt ist.</helpText>
+            <label lang="fr-FR">Filigrane IA activé</label>
+            <helpText lang="de-DE">Schaltet die Kennzeichnung komplett ab, auch wenn eine Basis-URL gepflegt ist.</helpText>
             <helpText lang="en-GB">Turns the labeling off completely, even if a base URL is configured.</helpText>
+            <helpText lang="fr-FR">Désactive complètement l'étiquetage, même si une URL de base est renseignée.</helpText>
             <defaultValue>true</defaultValue>
         </input-field>
 
         <input-field type="url">
             <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
             <name>imagorBaseUrl</name>
-            <label>Basis-URL des imagor-Dienstes</label>
+            <label lang="de-DE">Basis-URL des imagor-Dienstes</label>
             <label lang="en-GB">imagor service base URL</label>
+            <label lang="fr-FR">URL de base du service imagor</label>
             <placeholder>https://img.example.com</placeholder>
-            <helpText>Ohne gesetzte URL werden Bild-URLs unverändert ausgeliefert (kein KI-Wasserzeichen).</helpText>
+            <helpText lang="de-DE">Ohne gesetzte URL werden Bild-URLs unverändert ausgeliefert (kein KI-Wasserzeichen).</helpText>
             <helpText lang="en-GB">Without a configured URL, image URLs are delivered unchanged (no AI watermark).</helpText>
+            <helpText lang="fr-FR">Sans URL renseignée, les URL des images sont livrées inchangées (pas de filigrane IA).</helpText>
         </input-field>
 
         <component name="sw-media-field">
             <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
             <name>imagorLogoMediaId</name>
-            <label>Logo (Badge "Bild ist KI generiert")</label>
+            <label lang="de-DE">Logo (Badge "Bild ist KI generiert")</label>
             <label lang="en-GB">Logo ("AI generated image" badge)</label>
-            <helpText>Über die Shopware-Medienverwaltung ausgewählt. Leer lassen, um nur den Text ohne Logo einzubrennen. Bitte bereits in der gewünschten Zielgröße hochladen (siehe Logo-Breite/-Höhe unten) — es wird nicht automatisch skaliert.</helpText>
-            <helpText lang="en-GB">Selected via the Shopware media manager. Leave empty to burn in text only, without a logo. Please upload it already at the desired target size (see logo width/height below) — it is not resized automatically.</helpText>
+            <label lang="fr-FR">Logo (badge « Image générée par IA »)</label>
+            <helpText lang="de-DE">Über die Shopware-Medienverwaltung ausgewählt. Leer lassen, um nur den Text ohne Logo einzubrennen. Bitte bereits in der gewünschten Zielgröße hochladen (siehe Logo-Breite/-Höhe unten) — es wird nicht automatisch skaliert.</helpText>
+            <helpText lang="en-GB">Selected via the Shopware media manager. Leave empty to burn in text only, without a logo. Please upload it already at the desired target size (see logo width/height below) — it is not scaled automatically.</helpText>
+            <helpText lang="fr-FR">Sélectionné via la gestion des médias Shopware. Laisser vide pour n'incruster que le texte, sans logo. Veuillez le téléverser déjà à la taille souhaitée (voir largeur/hauteur du logo ci-dessous) — il n'est pas redimensionné automatiquement.</helpText>
         </component>
 
         <input-field type="single-select">
             <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
             <name>imagorLogoPosition</name>
-            <label>Position von Logo und Text</label>
+            <label lang="de-DE">Position von Logo und Text</label>
             <label lang="en-GB">Logo and text position</label>
-            <helpText>Der Text wird immer zur Bildmitte hin oberhalb/unterhalb des Logos angeordnet.</helpText>
-            <helpText lang="en-GB">The text is always placed toward the center of the image, above/below the logo.</helpText>
+            <label lang="fr-FR">Position du logo et du texte</label>
+            <helpText lang="de-DE">Das Logo sitzt in der gewählten Ecke, der Text steht immer daneben auf der Seite zur Bildmitte.</helpText>
+            <helpText lang="en-GB">The logo sits in the chosen corner, the text always stands beside it on the side facing the image center.</helpText>
+            <helpText lang="fr-FR">Le logo se trouve dans le coin choisi, le texte se place toujours à côté, du côté du centre de l'image.</helpText>
             <options>
                 <option>
                     <id>top-left</id>
-                    <name>Oben links</name>
+                    <name lang="de-DE">Oben links</name>
                     <name lang="en-GB">Top left</name>
+                    <name lang="fr-FR">En haut à gauche</name>
                 </option>
                 <option>
                     <id>top-right</id>
-                    <name>Oben rechts</name>
+                    <name lang="de-DE">Oben rechts</name>
                     <name lang="en-GB">Top right</name>
+                    <name lang="fr-FR">En haut à droite</name>
                 </option>
                 <option>
                     <id>bottom-left</id>
-                    <name>Unten links</name>
+                    <name lang="de-DE">Unten links</name>
                     <name lang="en-GB">Bottom left</name>
+                    <name lang="fr-FR">En bas à gauche</name>
                 </option>
                 <option>
                     <id>bottom-right</id>
-                    <name>Unten rechts</name>
+                    <name lang="de-DE">Unten rechts</name>
                     <name lang="en-GB">Bottom right</name>
+                    <name lang="fr-FR">En bas à droite</name>
                 </option>
             </options>
             <defaultValue>bottom-right</defaultValue>
@@ -72,81 +85,118 @@
         <input-field type="int">
             <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
             <name>imagorLogoWidth</name>
-            <label>Logo-Breite (px)</label>
+            <label lang="de-DE">Logo-Breite (px)</label>
             <label lang="en-GB">Logo width (px)</label>
-            <helpText>Muss der tatsächlichen Breite der hochgeladenen Logo-Datei entsprechen (wird für die Text-Positionierung oberhalb/unterhalb des Logos benötigt).</helpText>
-            <helpText lang="en-GB">Must match the actual width of the uploaded logo file (used to position the text above/below the logo).</helpText>
+            <label lang="fr-FR">Largeur du logo (px)</label>
+            <helpText lang="de-DE">Muss der tatsächlichen Breite der hochgeladenen Logo-Datei entsprechen (wird für die Text-Positionierung neben dem Logo benötigt).</helpText>
+            <helpText lang="en-GB">Must match the actual width of the uploaded logo file (used to position the text beside the logo).</helpText>
+            <helpText lang="fr-FR">Doit correspondre à la largeur réelle du fichier de logo téléversé (utilisée pour positionner le texte à côté du logo).</helpText>
             <defaultValue>80</defaultValue>
         </input-field>
 
         <input-field type="int">
             <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
             <name>imagorLogoHeight</name>
-            <label>Logo-Höhe (px)</label>
+            <label lang="de-DE">Logo-Höhe (px)</label>
             <label lang="en-GB">Logo height (px)</label>
-            <helpText>Muss der tatsächlichen Höhe der hochgeladenen Logo-Datei entsprechen.</helpText>
+            <label lang="fr-FR">Hauteur du logo (px)</label>
+            <helpText lang="de-DE">Muss der tatsächlichen Höhe der hochgeladenen Logo-Datei entsprechen.</helpText>
             <helpText lang="en-GB">Must match the actual height of the uploaded logo file.</helpText>
+            <helpText lang="fr-FR">Doit correspondre à la hauteur réelle du fichier de logo téléversé.</helpText>
             <defaultValue>24</defaultValue>
         </input-field>
 
         <input-field type="int">
             <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
             <name>imagorLogoAlpha</name>
-            <label>Logo-Transparenz (0 = deckend, 100 = unsichtbar)</label>
+            <label lang="de-DE">Logo-Transparenz (0 = deckend, 100 = unsichtbar)</label>
             <label lang="en-GB">Logo transparency (0 = opaque, 100 = invisible)</label>
+            <label lang="fr-FR">Transparence du logo (0 = opaque, 100 = invisible)</label>
             <defaultValue>0</defaultValue>
         </input-field>
 
         <input-field type="int">
             <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
             <name>imagorMargin</name>
-            <label>Abstand vom Bildrand (px)</label>
+            <label lang="de-DE">Abstand vom Bildrand (px)</label>
             <label lang="en-GB">Margin from image edge (px)</label>
-            <helpText>Wird auch als Abstand zwischen Text und Logo verwendet.</helpText>
-            <helpText lang="en-GB">Also used as the gap between text and logo.</helpText>
+            <label lang="fr-FR">Distance au bord de l'image (px)</label>
+            <helpText lang="de-DE">Gilt für Logo und Text zusammen, jeweils zu den beiden Rändern der gewählten Ecke.</helpText>
+            <helpText lang="en-GB">Applies to logo and text together, to both edges of the chosen corner.</helpText>
+            <helpText lang="fr-FR">S'applique au logo et au texte ensemble, par rapport aux deux bords du coin choisi.</helpText>
             <defaultValue>10</defaultValue>
         </input-field>
 
         <input-field type="int">
             <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
+            <name>imagorLogoTextGap</name>
+            <label lang="de-DE">Abstand zwischen Logo und Text (px)</label>
+            <label lang="en-GB">Gap between logo and text (px)</label>
+            <label lang="fr-FR">Distance entre le logo et le texte (px)</label>
+            <helpText lang="de-DE">Nur wirksam, wenn ein Logo gesetzt ist.</helpText>
+            <helpText lang="en-GB">Only applies when a logo is set.</helpText>
+            <helpText lang="fr-FR">Uniquement actif lorsqu'un logo est défini.</helpText>
+            <defaultValue>8</defaultValue>
+        </input-field>
+
+        <input-field type="int">
+            <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
             <name>imagorLabelSize</name>
-            <label>Text-Schriftgröße (px)</label>
+            <label lang="de-DE">Text-Schriftgröße (px)</label>
             <label lang="en-GB">Text font size (px)</label>
+            <label lang="fr-FR">Taille de la police du texte (px)</label>
             <defaultValue>16</defaultValue>
         </input-field>
 
         <input-field type="text">
             <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
+            <name>imagorLabelText</name>
+            <label lang="de-DE">Text neben dem Logo</label>
+            <label lang="en-GB">Text next to the logo</label>
+            <label lang="fr-FR">Texte à côté du logo</label>
+            <placeholder>KI-generiert</placeholder>
+            <helpText lang="de-DE">Ersetzt die Standardtexte (z. B. „KI-generiert“) für alle als KI-Inhalt gekennzeichneten Bilder. Leer lassen für die Standardtexte.</helpText>
+            <helpText lang="en-GB">Replaces the default texts (e.g. "KI-generiert") for all images marked as AI content. Leave empty to use the default texts.</helpText>
+            <helpText lang="fr-FR">Remplace les textes par défaut (p. ex. « KI-generiert ») pour toutes les images marquées comme contenu IA. Laisser vide pour les textes par défaut.</helpText>
+        </input-field>
+
+        <input-field type="colorpicker">
+            <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
             <name>imagorLabelColor</name>
-            <label>Text-Farbe</label>
+            <label lang="de-DE">Text-Farbe</label>
             <label lang="en-GB">Text color</label>
-            <placeholder>white</placeholder>
-            <helpText>Farbname oder Hex-Wert, wie von imagor unterstützt.</helpText>
-            <helpText lang="en-GB">Color name or hex value, as supported by imagor.</helpText>
-            <defaultValue>white</defaultValue>
+            <label lang="fr-FR">Couleur du texte</label>
+            <helpText lang="de-DE">Wählen Sie die Farbe des Textes neben dem Logo.</helpText>
+            <helpText lang="en-GB">Choose the color of the text next to the logo.</helpText>
+            <helpText lang="fr-FR">Choisissez la couleur du texte à côté du logo.</helpText>
+            <defaultValue>#ffffff</defaultValue>
         </input-field>
 
         <input-field type="int">
             <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
             <name>imagorLabelAlpha</name>
-            <label>Text-Transparenz (0 = deckend, 100 = unsichtbar)</label>
+            <label lang="de-DE">Text-Transparenz (0 = deckend, 100 = unsichtbar)</label>
             <label lang="en-GB">Text transparency (0 = opaque, 100 = invisible)</label>
+            <label lang="fr-FR">Transparence du texte (0 = opaque, 100 = invisible)</label>
             <defaultValue>10</defaultValue>
         </input-field>
     </card>
 
     <!-- Modul 2 + 3: Debug-Logging -->
     <card>
-        <title>Debug-Einstellungen</title>
+        <title lang="de-DE">Debug-Einstellungen</title>
         <title lang="en-GB">Debug Settings</title>
+        <title lang="fr-FR">Paramètres de débogage</title>
 
         <input-field type="bool">
             <!-- ACHTUNG: Feldname darf NIEMALS umbenannt werden -->
             <name>debugLoggingEnabled</name>
-            <label>Debug-Logging aktivieren</label>
+            <label lang="de-DE">Debug-Logging aktivieren</label>
             <label lang="en-GB">Enable debug logging</label>
-            <helpText>Im Debug-Modus werden alle Entscheidungspfade geloggt. Ohne Debug-Modus werden nur Fehler geloggt. Log-Datei: var/log/wsc_ai_seo_tools_debug.log</helpText>
+            <label lang="fr-FR">Activer la journalisation de débogage</label>
+            <helpText lang="de-DE">Im Debug-Modus werden alle Entscheidungspfade geloggt. Ohne Debug-Modus werden nur Fehler geloggt. Log-Datei: var/log/wsc_ai_seo_tools_debug.log</helpText>
             <helpText lang="en-GB">In debug mode all decision paths are logged. Without debug mode only errors are logged. Log file: var/log/wsc_ai_seo_tools_debug.log</helpText>
+            <helpText lang="fr-FR">En mode débogage, tous les chemins de décision sont journalisés. Sans mode débogage, seules les erreurs sont journalisées. Fichier journal : var/log/wsc_ai_seo_tools_debug.log</helpText>
             <defaultValue>false</defaultValue>
         </input-field>
     </card>

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace WSC\WSCSWPluginAiSeoTools\Tests\Unit\Service;
 
 use Doctrine\DBAL\Connection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Shopware\Core\Content\Media\MediaEntity;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
@@ -195,7 +196,7 @@ class ImagorUrlBuilderTest extends TestCase
         $this->assertStringContainsString('label(' . rawurlencode('KI-generiert') . ',10,10,16,white,10)', $url);
     }
 
-    public function testAddsWatermarkFilterAndPositionsLabelAboveLogoWhenLogoMediaConfigured(): void
+    public function testAddsWatermarkFilterAndPositionsLabelNextToLogoWhenLogoMediaConfigured(): void
     {
         $builder = $this->createBuilder([
             'imagorBaseUrl' => 'https://img.example.com',
@@ -219,9 +220,126 @@ class ImagorUrlBuilderTest extends TestCase
         $this->assertStringContainsString('watermark(cdn.example/badge.png,-10,-10,0)', $url);
         $this->assertStringNotContainsString('?', $url);
         $this->assertStringNotContainsString('https://', substr($url, (int) strpos($url, 'watermark(')));
-        // Text-Offset = Rand-Abstand + Logo-Höhe + Abstand zwischen Logo und Text (44 = 10+24+10).
-        $this->assertStringContainsString('label(' . rawurlencode('KI-generiert') . ',-10,-44,16,white,10)', $url);
+        // Text steht neben dem Logo: x = Rand + Logo-Breite + Abstand (98 = 10+80+8), Schriftgröße
+        // aus der Einstellung (16), y zentriert zum Logo (15 = 10+(24-16)/2+1).
+        $this->assertStringContainsString('label(' . rawurlencode('KI-generiert') . ',-98,-15,16,white,10)', $url);
         $this->assertLessThan(strpos($url, ':label('), strpos($url, 'watermark('));
+    }
+
+    public function testLabelStandsRightOfLogoInLeftCorners(): void
+    {
+        $builder = $this->createBuilder([
+            'imagorBaseUrl' => 'https://img.example.com',
+            'imagorLogoMediaId' => 'logo-media-id',
+            'imagorLogoPosition' => 'top-left',
+            'imagorLogoWidth' => 100,
+            'imagorLogoHeight' => 40,
+            'imagorLabelSize' => 20,
+            'imagorMargin' => 12,
+        ], [
+            'logo-media-id' => 'https://cdn.example/badge.png',
+        ]);
+
+        $url = $builder->build('https://shop.example/media/image.jpg', 400, 300, [
+            CustomFieldsInstaller::FIELD_MEDIA_AI_TYPE => CustomFieldsInstaller::MEDIA_AI_TYPE_FULLY_GENERATED,
+        ]);
+
+        $this->assertStringContainsString('watermark(cdn.example/badge.png,12,12,0)', $url);
+        // x = 12+100+8, Schriftgröße 20, y = 12+(40-20)/2+1 = 23
+        $this->assertStringContainsString('label(' . rawurlencode('KI-generiert') . ',120,23,20,white,10)', $url);
+    }
+
+    /**
+     * @return array<string, array{string, int, int, int, int}>
+     */
+    public static function cornerProvider(): array
+    {
+        // Logo 40x30, Rand 12, Abstand 6, Schrift 20: Text-x = 12+40+6 = 58, Text-y = 12+(30-20)/2+1 = 18
+        return [
+            'top-left' => ['top-left', 12, 12, 58, 18],
+            'top-right' => ['top-right', -12, 12, -58, 18],
+            'bottom-left' => ['bottom-left', 12, -12, 58, -18],
+            'bottom-right' => ['bottom-right', -12, -12, -58, -18],
+        ];
+    }
+
+    #[DataProvider('cornerProvider')]
+    public function testLogoSitsInCornerAndTextBesideItWithConfiguredGap(string $position, int $logoX, int $logoY, int $textX, int $textY): void
+    {
+        $builder = $this->createBuilder([
+            'imagorBaseUrl' => 'https://img.example.com',
+            'imagorLogoMediaId' => 'logo-media-id',
+            'imagorLogoPosition' => $position,
+            'imagorLogoWidth' => 40,
+            'imagorLogoHeight' => 30,
+            'imagorLabelSize' => 20,
+            'imagorMargin' => 12,
+            'imagorLogoTextGap' => 6,
+        ], ['logo-media-id' => 'https://cdn.example/badge.png']);
+
+        $url = $builder->build('https://shop.example/media/image.jpg', 400, 300, [
+            CustomFieldsInstaller::FIELD_MEDIA_AI_TYPE => CustomFieldsInstaller::MEDIA_AI_TYPE_FULLY_GENERATED,
+        ]);
+
+        $this->assertStringContainsString(sprintf('watermark(cdn.example/badge.png,%d,%d,0)', $logoX, $logoY), $url);
+        $this->assertStringContainsString(sprintf('label(%s,%d,%d,20,white,10)', rawurlencode('KI-generiert'), $textX, $textY), $url);
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function colorProvider(): array
+    {
+        return [
+            'hex from color picker' => ['#1A2B3C', '1a2b3c'],
+            'short hex' => ['#fff', 'fff'],
+            'hex with alpha drops alpha' => ['#11223344', '112233'],
+            'rgba from color picker' => ['rgba(255, 0, 128, 0.5)', 'ff0080'],
+            'legacy color name' => ['White', 'white'],
+            'invalid value falls back to white' => ['url(evil)', 'white'],
+            'empty falls back to white' => ['', 'white'],
+        ];
+    }
+
+    #[DataProvider('colorProvider')]
+    public function testLabelColorIsNormalizedForImagor(string $configured, string $expected): void
+    {
+        $builder = $this->createBuilder([
+            'imagorBaseUrl' => 'https://img.example.com',
+            'imagorLabelColor' => $configured,
+        ]);
+
+        $url = $builder->build('https://shop.example/media/image.jpg', 400, 300, [
+            CustomFieldsInstaller::FIELD_MEDIA_AI_TYPE => CustomFieldsInstaller::MEDIA_AI_TYPE_FULLY_GENERATED,
+        ]);
+
+        $this->assertStringContainsString(sprintf(',16,%s,10)', $expected), $url);
+    }
+
+    public function testCustomLabelTextReplacesDefaultTexts(): void
+    {
+        $builder = $this->createBuilder([
+            'imagorBaseUrl' => 'https://img.example.com',
+            'imagorLabelText' => 'Mit KI erstellt, EU',
+        ]);
+
+        $url = $builder->build('https://shop.example/media/image.jpg', 400, 300, [
+            CustomFieldsInstaller::FIELD_MEDIA_AI_TYPE => CustomFieldsInstaller::MEDIA_AI_TYPE_PARTIALLY_GENERATED,
+        ]);
+
+        $this->assertStringContainsString('label(' . rawurlencode('Mit KI erstellt, EU') . ',', $url);
+    }
+
+    public function testCustomLabelTextNeverAppearsOnNonAiImages(): void
+    {
+        $builder = $this->createBuilder([
+            'imagorBaseUrl' => 'https://img.example.com',
+            'imagorLabelText' => 'ABC',
+        ]);
+
+        $url = $builder->build('https://shop.example/media/image.jpg', 400, 300, []);
+
+        $this->assertStringNotContainsString('label(', $url);
     }
 
     public function testUnknownLogoMediaIdIsIgnored(): void
@@ -252,7 +370,8 @@ class ImagorUrlBuilderTest extends TestCase
             CustomFieldsInstaller::FIELD_MEDIA_AI_TYPE => CustomFieldsInstaller::MEDIA_AI_TYPE_FULLY_GENERATED,
         ]);
 
-        $this->assertStringContainsString('label(' . rawurlencode('KI-generiert') . ',-10,-10,24,#ff0000,50)', $url);
+        $this->assertStringContainsString('label(' . rawurlencode('KI-generiert') . ',-10,-10,24,ff0000,50)', $url);
+        $this->assertStringNotContainsString('#', $url);
     }
 
     public function testReturnsNullInAdminApiContextEvenWhenFullyConfigured(): void
