@@ -73,18 +73,6 @@ parameters:
 			path: src/Service/ImagorUrlBuilder.php
 
 		-
-			message: '#^Constant WSC\\WSCSWPluginAiSeoTools\\Service\\ImagorUrlBuilder\:\:CONFIG_KEY_LOGO_WIDTH is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: src/Service/ImagorUrlBuilder.php
-
-		-
-			message: '#^Constant WSC\\WSCSWPluginAiSeoTools\\Service\\ImagorUrlBuilder\:\:DEFAULT_LOGO_WIDTH is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: src/Service/ImagorUrlBuilder.php
-
-		-
 			message: '#^Do not use Shopware\\Core\\Framework\\Context\:\:createDefaultContext\(\) function in code\.$#'
 			identifier: shopware.disallow.default.context.creation
 			count: 1
