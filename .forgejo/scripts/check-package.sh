@@ -59,10 +59,12 @@ CLASS_FILE="$(cat "${TMP}/class-file")"
 printf '%s\n' "${REL}" | grep -qx "${CLASS_FILE}" || { echo "Plugin class file ${CLASS_FILE} is missing in the package"; exit 1; }
 rm -rf "${TMP}"
 
-# 6. Compiled JavaScript needs readable sources next to it
-if printf '%s\n' "${REL}" | grep -qE '^src/Resources/public/.*\.js$' \
-  && ! printf '%s\n' "${REL}" | grep -qE '^src/Resources/app/.*\.(js|ts)$'; then
-  echo "Compiled JavaScript without readable sources (src/Resources/app/)"; exit 1
+# 6. Compiled JavaScript needs readable sources next to it. Only the Shopware build output counts
+# as compiled (administration bundle, storefront dist). Hand-written scripts directly in
+# src/Resources/public/ are their own source.
+if printf '%s\n' "${REL}" | grep -qE '^src/Resources/(public/administration/|app/storefront/dist/).*\.js$' \
+  && ! printf '%s\n' "${REL}" | grep -qE '^src/Resources/app/(administration|storefront)/src/.*\.(js|ts)$'; then
+  echo "Compiled JavaScript without readable sources (src/Resources/app/administration/src or app/storefront/src)"; exit 1
 fi
 
 echo "Package OK: $(printf '%s\n' "${REL}" | wc -l) entries, version ${EXPECTED_VERSION}."
