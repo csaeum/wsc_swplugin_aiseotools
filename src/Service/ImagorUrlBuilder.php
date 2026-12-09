@@ -58,9 +58,11 @@ class ImagorUrlBuilder
     private const CONFIG_KEY_LOGO_WIDTH    = 'WSCSWPluginAiSeoTools.config.imagorLogoWidth';
     private const CONFIG_KEY_LOGO_HEIGHT   = 'WSCSWPluginAiSeoTools.config.imagorLogoHeight';
     private const CONFIG_KEY_LOGO_ALPHA    = 'WSCSWPluginAiSeoTools.config.imagorLogoAlpha';
+    private const CONFIG_KEY_GAP           = 'WSCSWPluginAiSeoTools.config.imagorLogoTextGap';
     private const CONFIG_KEY_MARGIN        = 'WSCSWPluginAiSeoTools.config.imagorMargin';
     private const CONFIG_KEY_LABEL_SIZE    = 'WSCSWPluginAiSeoTools.config.imagorLabelSize';
     private const CONFIG_KEY_LABEL_COLOR   = 'WSCSWPluginAiSeoTools.config.imagorLabelColor';
+    private const CONFIG_KEY_LABEL_TEXT    = 'WSCSWPluginAiSeoTools.config.imagorLabelText';
     private const CONFIG_KEY_LABEL_ALPHA   = 'WSCSWPluginAiSeoTools.config.imagorLabelAlpha';
 
     private const AI_LABELS = [
@@ -73,6 +75,8 @@ class ImagorUrlBuilder
 
     private const DEFAULT_LOGO_WIDTH  = 80;
     private const DEFAULT_LOGO_HEIGHT = 24;
+    // Standard-Abstand zwischen Logo und Text (px), wenn ein Logo gesetzt ist.
+    private const DEFAULT_LOGO_TEXT_GAP = 8;
     private const DEFAULT_LOGO_ALPHA  = 0;
     private const DEFAULT_MARGIN      = 10;
     private const DEFAULT_LABEL_SIZE  = 16;
@@ -177,14 +181,20 @@ class ImagorUrlBuilder
             return [];
         }
 
+        // Frei konfigurierbarer Text ersetzt die Standardtexte je KI-Typ.
+        $labelText = $this->getString(self::CONFIG_KEY_LABEL_TEXT, $salesChannelId) ?? $labelText;
+
         [$xSign, $ySign] = self::POSITIONS[$this->getPosition($salesChannelId)] ?? self::POSITIONS[self::DEFAULT_POSITION];
         $margin = $this->getInt(self::CONFIG_KEY_MARGIN, self::DEFAULT_MARGIN, $salesChannelId);
 
         $filters = [];
         $logoUrl = $this->resolveLogoUrl($salesChannelId);
+        $labelSize = $this->getInt(self::CONFIG_KEY_LABEL_SIZE, self::DEFAULT_LABEL_SIZE, $salesChannelId);
+        $labelXOffset = $margin;
         $labelYOffset = $margin;
 
         if ($logoUrl !== null) {
+            $logoWidth = $this->getInt(self::CONFIG_KEY_LOGO_WIDTH, self::DEFAULT_LOGO_WIDTH, $salesChannelId);
             $logoHeight = $this->getInt(self::CONFIG_KEY_LOGO_HEIGHT, self::DEFAULT_LOGO_HEIGHT, $salesChannelId);
             $logoAlpha = $this->getInt(self::CONFIG_KEY_LOGO_ALPHA, self::DEFAULT_LOGO_ALPHA, $salesChannelId);
 
@@ -196,19 +206,21 @@ class ImagorUrlBuilder
                 $logoAlpha
             );
 
-            // Text sitzt oberhalb/unterhalb des Logos (zur Bildmitte hin), mit
-            // demselben Abstand als Lücke zwischen Text und Logo.
-            $labelYOffset = $margin + $logoHeight + $margin;
+            // Text steht in einer Zeile neben dem Logo (zur Bildmitte hin). imagors label()-Filter
+            // kann keinen Text drehen, daher kein senkrechter Text. Logo-Größe und Schriftgröße
+            // sind getrennt einstellbar; der Text wird senkrecht zum Logo zentriert.
+            $gap = max(0, $this->getInt(self::CONFIG_KEY_GAP, self::DEFAULT_LOGO_TEXT_GAP, $salesChannelId));
+            $labelXOffset = $margin + $logoWidth + $gap;
+            $labelYOffset = $margin + max(0, intdiv($logoHeight - $labelSize, 2)) + 1;
         }
 
-        $labelSize = $this->getInt(self::CONFIG_KEY_LABEL_SIZE, self::DEFAULT_LABEL_SIZE, $salesChannelId);
-        $labelColor = $this->getString(self::CONFIG_KEY_LABEL_COLOR, $salesChannelId) ?? self::DEFAULT_LABEL_COLOR;
+        $labelColor = $this->normalizeColor($this->getString(self::CONFIG_KEY_LABEL_COLOR, $salesChannelId));
         $labelAlpha = $this->getInt(self::CONFIG_KEY_LABEL_ALPHA, self::DEFAULT_LABEL_ALPHA, $salesChannelId);
 
         $filters[] = sprintf(
             'label(%s,%d,%d,%d,%s,%d)',
             rawurlencode($labelText),
-            $xSign * $margin,
+            $xSign * $labelXOffset,
             $ySign * $labelYOffset,
             $labelSize,
             $labelColor,
@@ -306,6 +318,36 @@ class ImagorUrlBuilder
         }
 
         return null;
+    }
+
+    /**
+     * Wandelt den Wert des Farbwählers (#rrggbb, #rgb, #rrggbbaa, rgb()/rgba()) in das
+     * Format um, das imagor in der URL versteht: Hex OHNE "#" (ein "#" wäre in der URL ein
+     * Fragment-Anfang und imagor erkennt "%23ff0000" nicht). Farbnamen (z. B. "white") aus
+     * älteren Einstellungen bleiben gültig. Die Transparenz steuert das eigene Alpha-Feld,
+     * ein Alpha-Anteil der Farbe wird daher verworfen.
+     */
+    private function normalizeColor(?string $color): string
+    {
+        if ($color === null) {
+            return self::DEFAULT_LABEL_COLOR;
+        }
+
+        $color = strtolower(trim($color));
+
+        if (preg_match('/^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/', $color, $m) === 1) {
+            return strlen($m[1]) === 8 ? substr($m[1], 0, 6) : $m[1];
+        }
+
+        if (preg_match('/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,[^)]*)?\)$/', $color, $m) === 1) {
+            return sprintf('%02x%02x%02x', min(255, (int) $m[1]), min(255, (int) $m[2]), min(255, (int) $m[3]));
+        }
+
+        if (preg_match('/^[a-z]{3,20}$/', $color) === 1) {
+            return $color;
+        }
+
+        return self::DEFAULT_LABEL_COLOR;
     }
 
     private function normalizeSourceUrl(string $sourceUrl): string
