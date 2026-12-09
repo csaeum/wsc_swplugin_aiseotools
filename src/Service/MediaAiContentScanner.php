@@ -50,11 +50,16 @@ class MediaAiContentScanner
             return false;
         }
 
-        $tmpFile = tempnam(sys_get_temp_dir(), 'wsc_c2pa_');
-        if ($tmpFile === false) {
+        $tmpBase = tempnam(sys_get_temp_dir(), 'wsc_c2pa_');
+        if ($tmpBase === false) {
             $this->logger->error('C2PA-Scan: Konnte kein Temp-File erstellen', salesChannelId: $salesChannelId);
             return false;
         }
+
+        // c2patool erkennt das Dateiformat an der Endung ("Unsupported file type" ohne),
+        // daher die Endung des Mediums übernehmen.
+        $extension = preg_replace('/[^a-z0-9]/', '', strtolower(pathinfo($mediaPath, PATHINFO_EXTENSION))) ?? '';
+        $tmpFile = $extension !== '' ? $tmpBase . '.' . $extension : $tmpBase;
 
         try {
             $stream = $this->publicFilesystem->readStream($mediaPath);
@@ -67,6 +72,9 @@ class MediaAiContentScanner
             return false;
         } finally {
             @unlink($tmpFile);
+            if ($tmpFile !== $tmpBase) {
+                @unlink($tmpBase);
+            }
         }
     }
 
@@ -98,7 +106,7 @@ class MediaAiContentScanner
      */
     private function manifestContainsAiSourceType(array $manifest): bool
     {
-        $json = json_encode($manifest);
+        $json = json_encode($manifest, JSON_UNESCAPED_SLASHES);
         if ($json === false) {
             return false;
         }
