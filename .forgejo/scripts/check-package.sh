@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Checks a built plugin ZIP against the Shopware Store packaging rules.
 #   check-package.sh <zip> <root-dir> <expected-version>
-# <root-dir> is the folder inside the ZIP (technical plugin name, e.g. WSC_SWPlugin_Example).
+# <root-dir> is the folder inside the ZIP: the technical plugin name in lower case
+# (e.g. wsc_swplugin_example), because existing installations use that folder.
 # Fails when the ZIP contains anything outside the allow-list, a development file from the
 # Shopware list of unauthorized files, or when composer.json does not match the release tag.
 set -euo pipefail
@@ -12,7 +13,7 @@ EXPECTED_VERSION="${3:?expected version}"
 
 ENTRIES="$(unzip -Z1 "${ZIP}")"
 
-# 1. Everything must live in the one root folder named like the technical plugin name
+# 1. Everything must live in the one root folder
 OUTSIDE="$(printf '%s\n' "${ENTRIES}" | grep -v "^${ROOT}/" || true)"
 if [ -n "${OUTSIDE}" ]; then
   echo "Entries outside of ${ROOT}/:"; printf '%s\n' "${OUTSIDE}"; exit 1
@@ -49,7 +50,7 @@ if (($c["version"] ?? "") !== $argv[3]) { $fail("composer.json version " . ($c["
 $class = $c["extra"]["shopware-plugin-class"] ?? "";
 if ($class === "") { $fail("composer.json: extra.shopware-plugin-class missing"); }
 $short = substr($class, (int) strrpos($class, "\\") + 1);
-if ($short !== $argv[2]) { $fail("ZIP root folder " . $argv[2] . " differs from the plugin class " . $short); }
+if (strtolower($short) !== $argv[2]) { $fail("ZIP root folder " . $argv[2] . " is not the lower-case plugin class " . strtolower($short)); }
 $ns = array_key_first($c["autoload"]["psr-4"] ?? []);
 $dir = $c["autoload"]["psr-4"][$ns] ?? "";
 $rel = rtrim($dir, "/") . "/" . str_replace("\\", "/", substr($class, strlen((string) $ns))) . ".php";
