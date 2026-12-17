@@ -164,7 +164,7 @@ jobs:
 
       - name: Export the package as it will be shipped
         run: |
-          NAME="$(php -r '$c = json_decode(file_get_contents("composer.json"), true); $k = $c["extra"]["shopware-plugin-class"]; echo substr($k, (int) strrpos($k, "\\") + 1);')"
+          NAME="$(php -r '$c = json_decode(file_get_contents("composer.json"), true); $k = $c["extra"]["shopware-plugin-class"]; echo strtolower(substr($k, (int) strrpos($k, "\\") + 1));')"
           test -n "${NAME}"
           mkdir -p "${RUNNER_TEMP:-/tmp}/pkg"
           git archive --prefix="${NAME}/" HEAD | tar -x -C "${RUNNER_TEMP:-/tmp}/pkg"
@@ -287,7 +287,7 @@ jobs:
 
       - name: Build the package and check it against the Shopware rules
         run: |
-          NAME="$(php -r '$c = json_decode(file_get_contents("composer.json"), true); $k = $c["extra"]["shopware-plugin-class"]; echo substr($k, (int) strrpos($k, "\\") + 1);')"
+          NAME="$(php -r '$c = json_decode(file_get_contents("composer.json"), true); $k = $c["extra"]["shopware-plugin-class"]; echo strtolower(substr($k, (int) strrpos($k, "\\") + 1));')"
           REPO="${GITHUB_REPOSITORY##*/}"
           ZIP="${REPO}-${GITHUB_REF_NAME}.zip"
           git archive --format=zip --prefix="${NAME}/" -o "${ZIP}" HEAD
