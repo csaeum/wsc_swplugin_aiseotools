@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Checks a built plugin ZIP against the Shopware Store packaging rules.
 #   check-package.sh <zip> <root-dir> <expected-version>
-# <root-dir> is the folder inside the ZIP: the technical plugin name in lower case
-# (e.g. wsc_swplugin_example), because existing installations use that folder.
+# <root-dir> is the folder inside the ZIP: the repository name (e.g. wsc_swplugin_example),
+# because existing installations use that folder.
 # Fails when the ZIP contains anything outside the allow-list, a development file from the
 # Shopware list of unauthorized files, or when composer.json does not match the release tag.
 set -euo pipefail
@@ -49,8 +49,7 @@ if (($c["type"] ?? "") !== "shopware-platform-plugin") { $fail("composer.json: t
 if (($c["version"] ?? "") !== $argv[3]) { $fail("composer.json version " . ($c["version"] ?? "(none)") . " does not match the release " . $argv[3]); }
 $class = $c["extra"]["shopware-plugin-class"] ?? "";
 if ($class === "") { $fail("composer.json: extra.shopware-plugin-class missing"); }
-$short = substr($class, (int) strrpos($class, "\\") + 1);
-if (strtolower($short) !== $argv[2]) { $fail("ZIP root folder " . $argv[2] . " is not the lower-case plugin class " . strtolower($short)); }
+if (preg_match("/^wsc_sw(plugin|theme)_[a-z0-9]+$/", $argv[2]) !== 1) { $fail("ZIP root folder " . $argv[2] . " is not a repository name like wsc_swplugin_example"); }
 $ns = array_key_first($c["autoload"]["psr-4"] ?? []);
 $dir = $c["autoload"]["psr-4"][$ns] ?? "";
 $rel = rtrim($dir, "/") . "/" . str_replace("\\", "/", substr($class, strlen((string) $ns))) . ".php";

@@ -69,10 +69,8 @@ jobs:
 
       - name: Build the package and check it against the Shopware rules
         run: |
-          KLASS="$(jq -r '.extra["shopware-plugin-class"]' composer.json)"
-          # Lower case: existing shops have the plugin in custom/plugins/wsc_swplugin_aiseotools
-          NAME="${KLASS##*\\}"
-          NAME="${NAME,,}"
+          # Existing shops have the plugin in custom/plugins/wsc_swplugin_aiseotools
+          NAME="${GITHUB_REPOSITORY##*/}"
           ZIP="${GITHUB_REPOSITORY##*/}-${TAG}.zip"
           git archive --format=zip --prefix="${NAME}/" -o "${ZIP}" "${TAG}"
           unzip -l "${ZIP}"
